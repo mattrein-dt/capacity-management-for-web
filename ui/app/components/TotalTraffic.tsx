@@ -151,8 +151,8 @@ const cpuUsageWithGaps: Timeseries[] = [
   },
 ];
 const formatter: Formatter | FormatOptions<Unit, ConvertibleUnit> = {
-  input: units.percentage.percent,
-  output: units.percentage.percent,
+  input: units.amount.one,
+  output: units.amount.one,
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 };
@@ -182,13 +182,42 @@ const trendColorsOverride: TrendIndicatorColors = {
   downward: Colors.Text.Warning.Default,
 };
 
-export const TotalTraffic = ({totalTrafficQueryResult}: any) => {
+export const TotalTraffic = ({ totalTrafficQueryResult }: any) => {
 
-  if(!totalTrafficQueryResult.data?.records) {
+  if (!totalTrafficQueryResult.data?.records) {
     return (
-      <>
-      loading
-      </>
+      <div
+        style={{
+          outlineOffset: '1px',
+          width: '300px',
+          height: '200px',
+        }}
+      >
+        <SingleValue
+          data={0.0}
+          label={'Total Traffic'}
+          formatter={formatter}
+          color={Colors.Text.Primary.Default}
+          alignment={'center'}
+          loading
+        >
+          <SingleValue.Sparkline
+            data={cpuUsageWithGaps  }
+            color={Colors.Charts.Categorical.Color07.Default}
+            variant="area"
+            showTicks={false}
+            gapPolicy={'gap'}
+          />
+          <SingleValue.Trend
+            direction={'upward'}
+            showIcon={true}
+            value={60.27}
+            inverseTrend={'color'}
+            colorsOverride={trendColorsOverride}
+            formatter={percentFormatter}
+          />
+        </SingleValue>
+      </div>
     )
   }
   const data = totalTrafficQueryResult.data;
@@ -198,7 +227,7 @@ export const TotalTraffic = ({totalTrafficQueryResult}: any) => {
     <div
       style={{
         outlineOffset: '1px',
-        width: '400px',
+        width: '300px',
         height: '200px',
       }}
     >
@@ -206,9 +235,9 @@ export const TotalTraffic = ({totalTrafficQueryResult}: any) => {
         data={data.records[0]['value.A']}
         label={'Total Traffic'}
         formatter={formatter}
-        unit={' '}
         color={Colors.Text.Primary.Default}
         alignment={'center'}
+
       >
         <SingleValue.Sparkline
           data={timeseriesData}
