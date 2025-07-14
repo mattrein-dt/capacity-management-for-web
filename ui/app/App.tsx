@@ -1,4 +1,4 @@
-import { Page } from "@dynatrace/strato-components-preview/layouts";
+import { Page, TitleBar } from "@dynatrace/strato-components-preview/layouts";
 import React, { useMemo, useState } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Data } from "./pages/Data";
@@ -38,6 +38,12 @@ export const App = () => {
         <Header />
       </Page.Header>
       <Page.Main>
+        {/* <TitleBar>
+          <TitleBar.Action>
+            <Page.PanelControlButton />
+          </TitleBar.Action>
+        </TitleBar> */}
+
         {!hosts?.length ? <>Loading</> :
           <>
             <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={32}>
@@ -54,6 +60,18 @@ export const App = () => {
           </>
         }
       </Page.Main>
+      <Page.DetailView style={{ display: 'flex', flexDirection: 'column' }}>
+        <TitleBar>
+          <TitleBar.Title>Settings</TitleBar.Title>
+          <TitleBar.Subtitle>
+            For content related to the main area
+          </TitleBar.Subtitle>
+          <TitleBar.Action>
+            <Page.PanelControlButton />
+          </TitleBar.Action>
+        </TitleBar>
+        DETAILS
+      </Page.DetailView>
     </Page>
   );
 };
