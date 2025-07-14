@@ -78,14 +78,14 @@ interval: 5m
 
 // NEW OUTPUT
 
-  trafficLoad.Median,
-  trafficLoad.AvgLowerThanMedian,
-  trafficLoad.AvgHigherThanMedian,
-  trafficLoad.PercentChange,
-  cpuUsage.PercentChange, cpuUsage.Median,
-  memoryUsage.PercentChange, memoryUsage.Median,
-  diskRead.PercentChange, diskRead.Median,
-  diskWrite.PercentChange, diskWrite.Median,
-  diskFree.PercentChange, diskFree.Median
+  trafficLoadMedian = trafficLoad.Median,
+  trafficLoadAvgLowerThanMedian = trafficLoad.AvgLowerThanMedian,
+  trafficLoadAvgHigherThanMedian = trafficLoad.AvgHigherThanMedian,
+  trafficLoadPercentChange = trafficLoad.PercentChange,
+  cpuUsagePercentChange = cpuUsage.PercentChange, cpuUsageMedian = cpuUsage.Median,
+  memoryUsagePercentChange = memoryUsage.PercentChange, memoryUsageMedian = memoryUsage.Median,
+  diskReadPercentChange = diskRead.PercentChange, diskReadMedian = diskRead.Median,
+  diskWritePercentChange = diskWrite.PercentChange, diskWriteMedian = diskWrite.Median,
+  diskFreePercentChange = diskFree.PercentChange, diskFreeMedian = diskFree.Median
 `
 }

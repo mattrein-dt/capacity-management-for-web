@@ -9,15 +9,17 @@ import { useDql } from "@dynatrace-sdk/react-hooks";
 import { TOTAL_TRAFFIC_QUERY } from "../queries";
 
 export const TrafficAnalysis = ({coreData}: any) => {
+  // IS THIS THE APPROPRIATE PLACE TO DO THIS QUERY?
   const { data: totalTrafficData, isLoading: totalTrafficIsLoading, error: totalTrafficError } = useDql({ query: TOTAL_TRAFFIC_QUERY })
+
   return (
     <Flex flexDirection="row" justifyContent="space-between" padding={24}>
       <TotalTraffic data={totalTrafficData} isLoading={totalTrafficIsLoading}/>
+      <Gauge value={coreData.forecastedCPU}/>
+      {/* <Gauge />
       <Gauge />
       <Gauge />
-      <Gauge />
-      <Gauge />
-      <Gauge />
+      <Gauge /> */}
     </Flex>
   );
 };
