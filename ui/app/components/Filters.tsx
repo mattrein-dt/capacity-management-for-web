@@ -7,6 +7,7 @@ import {
 } from '@dynatrace/strato-components-preview/forms';
 import { Text } from '@dynatrace/strato-components/typography';
 
+
 export const Filters = ({ hostsQueryResult }: any) => {
   console.log(hostsQueryResult)
   const [hosts, setHosts] = useState<string[]>([]);

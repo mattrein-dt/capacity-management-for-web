@@ -13,10 +13,6 @@ export const Home = ({hostsQueryResult, totalTrafficQueryResult}: any) => {
   const theme = useCurrentTheme();
   return (
     <>
-      <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={32}>
-        <Filters hostsQueryResult={hostsQueryResult}/>
-        <CapacitySlider />
-      </Flex>
       <Container variant="accent" style={{ justifyContent: 'center' }}><Heading>Traffic Analysis</Heading></Container>
       <TrafficAnalysis totalTrafficQueryResult={totalTrafficQueryResult} />
       <Container variant="accent" style={{ justifyContent: 'center' }}><Heading>Forecast</Heading></Container>

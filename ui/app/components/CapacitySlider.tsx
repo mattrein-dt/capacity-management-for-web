@@ -27,18 +27,21 @@ const interpolateValue = (position: number) => {
     return lowerTick + (upperTick - lowerTick) * fraction;
 };
 
-const CapacitySlider = () => {
+const CapacitySlider = ({value, onCapacityChange}) => {
     const [position, setPosition] = useState<number>(20); // float between 0 and ticks.length - 1
 
     const interpolatedValue = interpolateValue(position);
 
     const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setPosition(parseFloat(e.target.value));
+        const newValue = parseFloat(e.target.value);
+        setPosition(newValue);
+        onCapacityChange(interpolateValue(newValue))
     };
 
     const handleLabelClick = (tick: number) => {
         const index = ticks.indexOf(tick);
         if (index !== -1) setPosition(index);
+        onCapacityChange(interpolateValue(index))
     };
 
     const labelWidthPercent = 100 / ticks.length - 1;
