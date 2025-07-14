@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './CapacitySlider.css';
 import { Label } from '@dynatrace/strato-components-preview/forms';
 import { Heading } from '@dynatrace/strato-components/typography';
@@ -27,7 +27,7 @@ const interpolateValue = (position: number) => {
     return lowerTick + (upperTick - lowerTick) * fraction;
 };
 
-const CapacitySlider = ({value, onCapacityChange}) => {
+const CapacitySlider = ({ value, onCapacityChange }) => {
     const [position, setPosition] = useState<number>(20); // float between 0 and ticks.length - 1
 
     const interpolatedValue = interpolateValue(position);
@@ -50,7 +50,7 @@ const CapacitySlider = ({value, onCapacityChange}) => {
 
     return (
         <div className="slider-container">
-            <Label style={{paddingBottom: '20px', width: '100%'}}><Heading level={4} style={{textAlign: 'center'}}>Traffic Percentage: {Math.round(interpolatedValue)}</Heading></Label>
+            <Label style={{ paddingBottom: '20px', width: '100%' }}><Heading level={4} style={{ textAlign: 'center' }}>Traffic Percentage: {Math.round(interpolatedValue)}</Heading></Label>
             {/* <div>
                 <strong>Slider Position:</strong> {position.toFixed(2)} &nbsp;
                 <strong>Interpolated Value:</strong> {Math.round(interpolatedValue)}

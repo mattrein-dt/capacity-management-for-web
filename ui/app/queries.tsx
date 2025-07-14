@@ -82,10 +82,34 @@ interval: 5m
   trafficLoadAvgLowerThanMedian = trafficLoad.AvgLowerThanMedian,
   trafficLoadAvgHigherThanMedian = trafficLoad.AvgHigherThanMedian,
   trafficLoadPercentChange = trafficLoad.PercentChange,
-  cpuUsagePercentChange = cpuUsage.PercentChange, cpuUsageMedian = cpuUsage.Median,
-  memoryUsagePercentChange = memoryUsage.PercentChange, memoryUsageMedian = memoryUsage.Median,
-  diskReadPercentChange = diskRead.PercentChange, diskReadMedian = diskRead.Median,
-  diskWritePercentChange = diskWrite.PercentChange, diskWriteMedian = diskWrite.Median,
-  diskFreePercentChange = diskFree.PercentChange, diskFreeMedian = diskFree.Median
+
+
+  cpuPercentChange = cpuUsage.PercentChange,
+  cpuLower = cpuUsage.AvgLowerThanMedian,
+  cpuMedian = cpuUsage.Median,
+  cpuHigher = cpuUsage.AvgHigherThanMedian,
+  
+  
+  memoryPercentChange = memoryUsage.PercentChange,
+  memoryLower = memoryUsage.AvgLowerThanMedian,
+  memoryMedian = memoryUsage.Median,
+  memoryHigher = memoryUsage.AvgHigherThanMedian,
+  
+  
+  diskReadPercentChange = diskRead.PercentChange,
+  diskReadLower = diskRead.AvgLowerThanMedian,
+  diskReadMedian = diskRead.Median,
+  diskReadHigher = diskRead.AvgHigherThanMedian,
+  
+  diskWritePercentChange = diskWrite.PercentChange,
+  diskWriteLower = diskWrite.AvgLowerThanMedian,
+  diskWriteMedian = diskWrite.Median,
+  diskWriteHigher = diskWrite.AvgHigherThanMedian,
+  
+  
+  diskFreePercentChange = diskFree.PercentChange,
+  diskFreeLower = diskFree.AvgLowerThanMedian,
+  diskFreeMedian = diskFree.Median,
+  diskFreeHigher = diskFree.AvgHigherThanMedian
 `
 }

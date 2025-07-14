@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 
 import { useCurrentTheme } from "@dynatrace/strato-components/core";
 import { Container, Flex } from "@dynatrace/strato-components/layouts";
@@ -14,7 +14,6 @@ export const Home = ({ hosts, trafficPercent }: any) => {
 
   function calculateForecast(median, percentChange, trafficLoadPercentChange, trafficPercent) {
     const val =  median * (1 + trafficPercent * (percentChange / trafficLoadPercentChange) / 100);
-    console.log(val)
     return Math.max(0,Math.min(100,val))
   }
 
@@ -27,11 +26,11 @@ export const Home = ({ hosts, trafficPercent }: any) => {
 
     if (!data?.records) { return null; }
     const coreData = data.records[0]
-    coreData.forecastedCPU = calculateForecast(coreData.cpuUsageMedian, coreData.cpuUsagePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    coreData.forecastedMemory = calculateForecast(coreData.memoryUsageMedian, coreData.memoryUsagePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    coreData.forecastedDiskRead = calculateForecast(coreData.diskReadMedian, coreData.diskReadPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    coreData.forecastedDiskWrite = calculateForecast(coreData.diskWriteMedian, coreData.diskWritePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    coreData.forecastedDiskFree = calculateForecast(coreData.diskFreeMedian, coreData.diskFreePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    coreData.cpuForecasted = calculateForecast(coreData.cpuMedian, coreData.cpuPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    coreData.memoryForecasted = calculateForecast(coreData.memoryMedian, coreData.memoryPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    coreData.diskReadForecasted = calculateForecast(coreData.diskReadMedian, coreData.diskReadPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    coreData.diskWriteForecasted = calculateForecast(coreData.diskWriteMedian, coreData.diskWritePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    coreData.diskFreeForecasted = calculateForecast(coreData.diskFreeMedian, coreData.diskFreePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
     return coreData
   }, [data, trafficPercent])
 
@@ -42,8 +41,8 @@ export const Home = ({ hosts, trafficPercent }: any) => {
         <>
           <Container variant="accent" style={{ justifyContent: 'center' }}><Heading>Traffic Analysis</Heading></Container>
           <TrafficAnalysis coreData={coreData} />
-          {/* <Container variant="accent" style={{ justifyContent: 'center' }}><Heading>Forecast</Heading></Container>
-          <Forecasts /> */}
+          <Container variant="accent" style={{ justifyContent: 'center' }}><Heading>Forecast</Heading></Container>
+          <Forecasts coreData={coreData}/>
         </>
       }
     </>
