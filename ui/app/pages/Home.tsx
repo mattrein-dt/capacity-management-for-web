@@ -3,13 +3,11 @@ import React from "react";
 import { useCurrentTheme } from "@dynatrace/strato-components/core";
 import { Container, Flex } from "@dynatrace/strato-components/layouts";
 
-import { Filters } from "../components/Filters";
-import CapacitySlider from "../components/CapacitySlider";
 import { Heading } from "@dynatrace/strato-components/typography";
 import { TrafficAnalysis } from "../components/TrafficAnalysis";
 import { Forecasts } from "../components/Forecasts";
 
-export const Home = ({hostsQueryResult, totalTrafficQueryResult}: any) => {
+export const Home = ({hosts, totalTrafficQueryResult}: any) => {
   const theme = useCurrentTheme();
   return (
     <>

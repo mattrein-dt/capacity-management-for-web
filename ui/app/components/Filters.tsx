@@ -8,11 +8,11 @@ import {
 import { Text } from '@dynatrace/strato-components/typography';
 
 
-export const Filters = ({ hostsQueryResult }: any) => {
-  console.log(hostsQueryResult)
-  const [hosts, setHosts] = useState<string[]>([]);
+export const Filters = ({ availableHosts }: any) => {
+  console.log(availableHosts)
+  const [selectedHosts, setSelectedHosts] = useState<string[]>([]);
   const defaultFilterState = {
-    host: { value: hosts },
+    host: { value: selectedHosts },
     topN: { value: 10 },
   };
 
@@ -25,8 +25,8 @@ export const Filters = ({ hostsQueryResult }: any) => {
 
       <FilterBar.Item name="host" label="Host">
         <SelectV2
-          value={hosts}
-          onChange={setHosts}
+          value={selectedHosts}
+          onChange={setSelectedHosts}
           name="host"
           id="host-select"
           multiple
@@ -34,8 +34,8 @@ export const Filters = ({ hostsQueryResult }: any) => {
           <SelectV2.Trigger width="200px">
             <SelectV2.DisplayValue>
               <Text as="p">
-                {hostsQueryResult.data?.records && hostsQueryResult.data?.records.length > 0
-                  ? hosts.length + ' selected' : 'No host selected'}
+                {selectedHosts.length > 0
+                  ? selectedHosts.length + ' selected' : 'No host selected'}
               </Text>
             </SelectV2.DisplayValue>
           </SelectV2.Trigger>
@@ -45,7 +45,7 @@ export const Filters = ({ hostsQueryResult }: any) => {
             </SelectV2.EmptyState>
             <SelectV2.Filter />
 
-            {hostsQueryResult.data?.records[0].distinctHostNames.map((host) => (
+            {availableHosts.map((host) => (
               <SelectV2.Option key={host} value={host}>
                 {host}
               </SelectV2.Option>
