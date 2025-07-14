@@ -8,8 +8,7 @@ import {
 import { Text } from '@dynatrace/strato-components/typography';
 
 
-export const Filters = ({ availableHosts }: any) => {
-  console.log(availableHosts)
+export const Filters = ({ availableHosts, onFilterChange }: any) => {
   const [selectedHosts, setSelectedHosts] = useState<string[]>([]);
   const defaultFilterState = {
     host: { value: selectedHosts },
@@ -20,6 +19,7 @@ export const Filters = ({ availableHosts }: any) => {
     <FilterBar
       onFilterChange={() => {
         /* Insert filtering logic here */
+        onFilterChange(selectedHosts)
       }}
     >
 
@@ -30,6 +30,7 @@ export const Filters = ({ availableHosts }: any) => {
           name="host"
           id="host-select"
           multiple
+          aria-label="Hosts"
         >
           <SelectV2.Trigger width="200px">
             <SelectV2.DisplayValue>
@@ -54,7 +55,7 @@ export const Filters = ({ availableHosts }: any) => {
         </SelectV2>
       </FilterBar.Item>
       <FilterBar.Item name="topn" label="TopN">
-        <NumberInput defaultValue={defaultFilterState.topN.value} style={{ width: '200px' }} />
+        <NumberInput aria-label="Top N" defaultValue={defaultFilterState.topN.value} style={{ width: '200px' }} />
       </FilterBar.Item>
     </FilterBar>
   );

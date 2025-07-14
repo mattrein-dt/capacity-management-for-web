@@ -182,9 +182,9 @@ const trendColorsOverride: TrendIndicatorColors = {
   downward: Colors.Text.Warning.Default,
 };
 
-export const TotalTraffic = ({ totalTrafficQueryResult }: any) => {
+export const TotalTraffic = ({ data, isLoading }: any) => {
 
-  if (!totalTrafficQueryResult.data?.records) {
+  if (!data?.records) {
     return (
       <div
         style={{
@@ -220,9 +220,9 @@ export const TotalTraffic = ({ totalTrafficQueryResult }: any) => {
       </div>
     )
   }
-  const data = totalTrafficQueryResult.data;
-  console.log(data)
+
   const timeseriesData = convertToTimeseries(data.records, data.types);
+
   return (
     <div
       style={{
