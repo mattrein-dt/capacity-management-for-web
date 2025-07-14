@@ -7,7 +7,8 @@ import { TOTAL_TRAFFIC_QUERY } from "../queries";
 import { GaugeChart } from "@dynatrace/strato-components-preview/charts";
 import { units } from '@dynatrace-sdk/units';
 
-const PERCENT_FORMATTER = {input: units.percentage.percent,output: units.percentage.percent,};
+const PERCENT_FORMATTER = {input: units.percentage.percent,output: units.percentage.percent,minimumFractionDigits: 2, maximumFractionDigits: 2,};
+const TIME_FORMATTER = {input: units.time.millisecond,output: units.time.millisecond,minimumFractionDigits: 2, maximumFractionDigits: 2,};
 
 export const TrafficAnalysis = ({ coreData }: any) => {
   // IS THIS THE APPROPRIATE PLACE TO DO THIS QUERY?
@@ -18,19 +19,23 @@ export const TrafficAnalysis = ({ coreData }: any) => {
       <TotalTraffic data={totalTrafficData} isLoading={totalTrafficIsLoading} />
       <GaugeChart value={coreData.forecastedCPU} height="250px" color="#2a7453" min={0} max={100} formatter={PERCENT_FORMATTER}>
         <GaugeChart.Label>CPU Forecast</GaugeChart.Label>
-        <GaugeChart.Threshold value={80} showIndicator color="a9780f"/>
-        <GaugeChart.Threshold value={90} showIndicator color="ae132d"/>
+        <GaugeChart.Threshold value={80} showIndicator color="#a9780f"/>
+        <GaugeChart.Threshold value={90} showIndicator color="#ae132d"/>
       </GaugeChart>
       <GaugeChart value={coreData.forecastedMemory} height="250px" color="#2a7453" min={0} max={100} formatter={PERCENT_FORMATTER}>
         <GaugeChart.Label>Memory Forecast</GaugeChart.Label>
         <GaugeChart.Threshold value={80} showIndicator color="#a9780f"/>
         <GaugeChart.Threshold value={90} showIndicator color="#ae132d"/>
       </GaugeChart>
-      <GaugeChart value={coreData.forecastedDiskRead} height="250px">
+      <GaugeChart value={coreData.forecastedDiskRead} height="250px" color="#2a7453" min={0} max={3} formatter={TIME_FORMATTER}>
         <GaugeChart.Label>Disk Read Forecast</GaugeChart.Label>
+        <GaugeChart.Threshold value={1} showIndicator color="#a9780f"/>
+        <GaugeChart.Threshold value={1.5} showIndicator color="#ae132d"/>
       </GaugeChart>
-      <GaugeChart value={coreData.forecastedDiskWrite} height="250px">
+      <GaugeChart value={coreData.forecastedDiskWrite} height="250px" color="#2a7453" min={0} max={8} formatter={TIME_FORMATTER}>
         <GaugeChart.Label>Disk Write Forecast</GaugeChart.Label>
+        <GaugeChart.Threshold value={2} showIndicator color="#a9780f"/>
+        <GaugeChart.Threshold value={4} showIndicator color="#ae132d"/>
       </GaugeChart>
       <GaugeChart value={coreData.forecastedDiskFree} height="250px" color="#2a7453" min={0} max={100} formatter={PERCENT_FORMATTER}>
         <GaugeChart.Label>Disk Free Forecast</GaugeChart.Label>
