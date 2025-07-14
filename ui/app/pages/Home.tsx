@@ -28,8 +28,12 @@ export const Home = ({ hosts, trafficPercent }: any) => {
     if (!data?.records) { return null; }
     const coreData = data.records[0]
     coreData.forecastedCPU = calculateForecast(coreData.cpuUsageMedian, coreData.cpuUsagePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    coreData.forecastedMemory = calculateForecast(coreData.memoryUsageMedian, coreData.memoryUsagePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    coreData.forecastedDiskRead = calculateForecast(coreData.diskReadMedian, coreData.diskReadPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    coreData.forecastedDiskWrite = calculateForecast(coreData.diskWriteMedian, coreData.diskWritePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    coreData.forecastedDiskFree = calculateForecast(coreData.diskFreeMedian, coreData.diskFreePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
     return coreData
-  }, [data])
+  }, [data, trafficPercent])
 
 
   return (

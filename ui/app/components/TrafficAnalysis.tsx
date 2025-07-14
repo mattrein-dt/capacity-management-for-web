@@ -16,10 +16,10 @@ export const TrafficAnalysis = ({coreData}: any) => {
     <Flex flexDirection="row" justifyContent="space-between" padding={24}>
       <TotalTraffic data={totalTrafficData} isLoading={totalTrafficIsLoading}/>
       <Gauge value={coreData.forecastedCPU}/>
-      {/* <Gauge />
-      <Gauge />
-      <Gauge />
-      <Gauge /> */}
+      <Gauge value={coreData.forecastedMemory}/>
+      <Gauge value={coreData.forecastedDiskRead}/>
+      <Gauge value={coreData.forecastedDiskWrite}/>
+      <Gauge value={coreData.forecastedDiskFree}/>
     </Flex>
   );
 };
