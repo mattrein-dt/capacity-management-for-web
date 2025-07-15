@@ -8,9 +8,15 @@ import { TrafficAnalysis } from "../components/TrafficAnalysis";
 import { Forecasts } from "../components/Forecasts";
 import { useDql } from "@dynatrace-sdk/react-hooks";
 import { DATA_QUERY, TOTAL_TRAFFIC_QUERY } from "../queries";
+import { TimeframeV2 } from "@dynatrace/strato-components-preview/core";
 
+type HomeProps = {
+  timeframe: TimeframeV2,
+  hosts: string[],
+  trafficPercent: number
+}
 
-export const Home = ({ hosts, trafficPercent }: any) => {
+export const Home = ({timeframe, hosts, trafficPercent }: HomeProps) => {
   const [parsedData, setParsedData] = useState<any>()
 
   function calculateForecast(median, percentChange, trafficLoadPercentChange, trafficPercent) {
@@ -20,23 +26,33 @@ export const Home = ({ hosts, trafficPercent }: any) => {
 
   // console.log(`hosts: ${hosts.length}`)
   // console.log(DATA_QUERY(hosts))
-  const { data, isLoading, error } = useDql({ query: DATA_QUERY(hosts) })
+  const { data, isLoading, error } = useDql({ query: DATA_QUERY(hosts), defaultTimeframeStart: timeframe.from.absoluteDate, defaultTimeframeEnd: timeframe.to.absoluteDate, timezone: 'America/Chicago' })
 
   const coreData = useMemo<any>(()=> {
     if (!data?.records) { return ; }
     return data.records[0]
-  }, [data])
+  }, [data, timeframe])
 
   useEffect(() => {
     if(!coreData) {return}
     const d = Object.assign({},coreData)
+    d.cpuForecastedLow = calculateForecast(coreData.cpuLower, coreData.cpuPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    d.memoryForecastedLow = calculateForecast(coreData.memoryLower, coreData.memoryPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    d.diskReadForecastedLow = calculateForecast(coreData.diskReadLower, coreData.diskReadPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    d.diskWriteForecastedLow = calculateForecast(coreData.diskWriteLower, coreData.diskWritePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    d.diskFreeForecastedLow = calculateForecast(coreData.diskFreeLower, coreData.diskFreePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+
     d.cpuForecasted = calculateForecast(coreData.cpuMedian, coreData.cpuPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
     d.memoryForecasted = calculateForecast(coreData.memoryMedian, coreData.memoryPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
     d.diskReadForecasted = calculateForecast(coreData.diskReadMedian, coreData.diskReadPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
     d.diskWriteForecasted = calculateForecast(coreData.diskWriteMedian, coreData.diskWritePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
     d.diskFreeForecasted = calculateForecast(coreData.diskFreeMedian, coreData.diskFreePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    console.log(d)
-    debugger
+
+    d.cpuForecastedHigh = calculateForecast(coreData.cpuHigher, coreData.cpuPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    d.memoryForecastedHigh = calculateForecast(coreData.memoryHigher, coreData.memoryPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    d.diskReadForecastedHigh = calculateForecast(coreData.diskReadHigher, coreData.diskReadPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    d.diskWriteForecastedHigh = calculateForecast(coreData.diskWriteHigher, coreData.diskWritePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    d.diskFreeForecastedHigh = calculateForecast(coreData.diskFreeHigher, coreData.diskFreePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
 
     setParsedData(d)
   }, [coreData, trafficPercent])
@@ -46,9 +62,9 @@ export const Home = ({ hosts, trafficPercent }: any) => {
     <>
       {!parsedData ? <>loading</> :
         <>
-          <Container variant="accent" style={{ justifyContent: 'center' }}><Heading>Traffic Analysis</Heading></Container>
+          <Container variant="accent"><Heading level={4}>Traffic Analysis</Heading></Container>
           <TrafficAnalysis coreData={parsedData} />
-          <Container variant="accent" style={{ justifyContent: 'center' }}><Heading>Forecast</Heading></Container>
+          <Container variant="accent"><Heading level={4}>Forecast</Heading></Container>
           <Forecasts coreData={parsedData}/>
         </>
       }

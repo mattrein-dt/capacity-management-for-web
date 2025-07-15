@@ -20,7 +20,7 @@ const REFRESH_INTERVALS: Intervals[] = [
     { label: '1 d', value: '1d' },
 ]
 
-export const SegmentTimelineFilter = () => {
+export const SegmentTimelineFilter = ({timeframe, onTimeframeChange}) => {
 
     /*
       const defaultFilterState = {
@@ -55,7 +55,7 @@ export const SegmentTimelineFilter = () => {
         <Flex flexDirection="row" justifyContent="end" padding={2}>
             <SegmentSelector />
             <InputGroup>
-                <TimeframeSelector />
+                <TimeframeSelector value={timeframe} onChange={onTimeframeChange}/>
                 <SelectV2
                     value={refreshInterval} onChange={setRefreshInterval} 
                     name="refreshInterval"

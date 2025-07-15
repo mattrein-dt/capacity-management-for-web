@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { AppHeader } from "@dynatrace/strato-components-preview/layouts";
 import { SegmentTimelineFilter } from "./SegmentTimeframeSelector";
 
-export const Header = () => {
+export const Header = ({timeframe, onTimeframeChange}) => {
   return (
     <AppHeader>
       <AppHeader.NavItems>
@@ -12,7 +12,7 @@ export const Header = () => {
           Explore Data
         </AppHeader.NavItem> */}
       </AppHeader.NavItems>
-      <AppHeader.Menus><SegmentTimelineFilter/></AppHeader.Menus>
+      <AppHeader.Menus><SegmentTimelineFilter timeframe={timeframe} onTimeframeChange={onTimeframeChange}/></AppHeader.Menus>
       
     </AppHeader>
   );

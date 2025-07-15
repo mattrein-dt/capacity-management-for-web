@@ -9,11 +9,30 @@ import { HOSTS_QUERY } from "./queries";
 import { Flex } from "@dynatrace/strato-components/layouts";
 import { Filters } from "./components/Filters";
 import CapacitySlider from "./components/CapacitySlider";
+import { TimeframeV2 } from "@dynatrace/strato-components-preview/core";
+import { subDays } from 'date-fns';
+
+const today = new Date();
+today.setUTCHours(23,0,0,0);
+
+const TIMEFRAME: TimeframeV2 = {
+    from: {
+      absoluteDate: subDays(today, 30).toISOString(),
+      value: 'now()-2h',
+      type: 'expression',
+    },
+    to: {
+      absoluteDate: subDays(today, 0).toISOString(),
+      value: 'now()',
+      type: 'expression',
+    }
+  }
 
 export const App = () => {
 
   const [trafficPercent, setTracfficPercent] = useState(100);
   const [selectedHosts, setSelectedHosts] = useState([]);
+  const [timeframe, setTimeframe] = useState<TimeframeV2>(TIMEFRAME);
 
   const { data, error, isLoading } = useDql({ query: HOSTS_QUERY });
 
@@ -35,7 +54,7 @@ export const App = () => {
   return (
     <Page>
       <Page.Header>
-        <Header />
+        <Header timeframe={timeframe} onTimeframeChange={setTimeframe}/>
       </Page.Header>
       <Page.Main>
         {/* <TitleBar>
@@ -53,14 +72,14 @@ export const App = () => {
             {!selectedHosts.length ?
               <>Select hosts</> :
               <Routes>
-                <Route path="/" element={<Home hosts={selectedHosts} trafficPercent={trafficPercent} />} />
+                <Route path="/" element={<Home timeframe={timeframe} hosts={selectedHosts} trafficPercent={trafficPercent} />} />
                 <Route path="/data" element={<Data />} />
               </Routes>
             }
           </>
         }
       </Page.Main>
-      <Page.DetailView style={{ display: 'flex', flexDirection: 'column' }}>
+      {/* <Page.DetailView style={{ display: 'flex', flexDirection: 'column' }}>
         <TitleBar>
           <TitleBar.Title>Settings</TitleBar.Title>
           <TitleBar.Subtitle>
@@ -71,7 +90,7 @@ export const App = () => {
           </TitleBar.Action>
         </TitleBar>
         DETAILS
-      </Page.DetailView>
+      </Page.DetailView> */}
     </Page>
   );
 };

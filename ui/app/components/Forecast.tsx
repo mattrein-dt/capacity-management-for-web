@@ -7,7 +7,9 @@ export const Forecast = ({label, metric, coreData, min=0, max=100, thresholds=[0
     { category: 'Low Traffic Average', value: coreData[`${metric}Lower`] },
     { category: 'Current Average', value: coreData[`${metric}Median`] },
     { category: 'High Traffic Average', value: coreData[`${metric}Higher`] },
+    { category: 'Forecast Low', value: coreData[`${metric}ForecastedLow`] },
     { category: 'Forecast Average', value: coreData[`${metric}Forecasted`] },
+    { category: 'Forecast High', value: coreData[`${metric}ForecastedHigh`] },
   ];
 
   console.log(thresholdData)
