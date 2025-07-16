@@ -6,27 +6,29 @@ import { Header } from "./components/Header";
 import { Home } from "./pages/Home";
 import { useDql } from "@dynatrace-sdk/react-hooks";
 import { HOSTS_QUERY } from "./queries";
-import { Flex } from "@dynatrace/strato-components/layouts";
+import { Container, Flex, Grid } from "@dynatrace/strato-components/layouts";
 import { Filters } from "./components/Filters";
 import CapacitySlider from "./components/CapacitySlider";
 import { TimeframeV2 } from "@dynatrace/strato-components-preview/core";
 import { subDays } from 'date-fns';
+import { Heading, Paragraph, Text } from "@dynatrace/strato-components/typography";
+import { SingleValue } from "@dynatrace/strato-components-preview/charts";
 
 const today = new Date();
-today.setUTCHours(23,0,0,0);
+today.setUTCHours(23, 0, 0, 0);
 
 const TIMEFRAME: TimeframeV2 = {
-    from: {
-      absoluteDate: subDays(today, 30).toISOString(),
-      value: 'now()-2h',
-      type: 'expression',
-    },
-    to: {
-      absoluteDate: subDays(today, 0).toISOString(),
-      value: 'now()',
-      type: 'expression',
-    }
+  from: {
+    absoluteDate: subDays(today, 30).toISOString(),
+    value: 'now()-2h',
+    type: 'expression',
+  },
+  to: {
+    absoluteDate: subDays(today, 0).toISOString(),
+    value: 'now()',
+    type: 'expression',
   }
+}
 
 export const App = () => {
 
@@ -54,7 +56,11 @@ export const App = () => {
   return (
     <Page>
       <Page.Header>
-        <Header timeframe={timeframe} onTimeframeChange={setTimeframe}/>
+        <Header timeframe={timeframe} onTimeframeChange={setTimeframe} />
+        <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={32}>
+          <Filters availableHosts={hosts} onFilterChange={handleFilterChange} />
+          <CapacitySlider value={trafficPercent} onCapacityChange={onTrafficPercentChange} />
+        </Flex>
       </Page.Header>
       <Page.Main>
         {/* <TitleBar>
@@ -65,10 +71,7 @@ export const App = () => {
 
         {!hosts?.length ? <>Loading</> :
           <>
-            <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={32}>
-              <Filters availableHosts={hosts} onFilterChange={handleFilterChange} />
-              <CapacitySlider value={trafficPercent} onCapacityChange={onTrafficPercentChange} />
-            </Flex>
+
             {!selectedHosts.length ?
               <>Select hosts</> :
               <Routes>
@@ -79,18 +82,69 @@ export const App = () => {
           </>
         }
       </Page.Main>
-      {/* <Page.DetailView style={{ display: 'flex', flexDirection: 'column' }}>
+      <Page.DetailView style={{ display: 'flex', flexDirection: 'column' }}>
         <TitleBar>
-          <TitleBar.Title>Settings</TitleBar.Title>
-          <TitleBar.Subtitle>
+          <TitleBar.Title>Metrics</TitleBar.Title>
+          {/* <TitleBar.Subtitle>
             For content related to the main area
-          </TitleBar.Subtitle>
+          </TitleBar.Subtitle> */}
           <TitleBar.Action>
             <Page.PanelControlButton />
           </TitleBar.Action>
         </TitleBar>
-        DETAILS
-      </Page.DetailView> */}
+        <Container variant="accent"><Heading level={4}>Traffic Analysis</Heading></Container>
+        <Paragraph>
+          <Text as="p">Metric: value</Text>
+          <Text as="p">Metric: value</Text>
+          <Text as="p">Metric: value</Text>
+          <Text as="p">Metric: value</Text>
+        </Paragraph>
+
+        <Grid gridTemplateColumns="repeat(4, 1fr)">
+          <Container>
+            <div
+              style={{
+                width: '200px',
+                height: '200px',
+              }}>
+              <SingleValue data={0.84} unit={''} label="Low Traffic Average" />
+            </div>
+          </Container>
+          <Container>
+            <div
+              style={{
+                width: '200px',
+                height: '200px',
+              }}>
+              <SingleValue data={0.89} unit={''} label="Traffic Average" />
+            </div>
+          </Container>
+          <Container>
+            <div
+              style={{
+                width: '200px',
+                height: '200px',
+              }}>
+              <SingleValue data={0.96} unit={''} label="High Traffic Average" />
+            </div>
+          </Container>
+          <Container>
+            <div
+              style={{
+                width: '200px',
+                height: '200px',
+              }}>
+              <SingleValue data={14.2} unit={'%'} label="Traffic Change" />
+            </div>
+          </Container>
+        </Grid>
+
+
+
+
+
+
+      </Page.DetailView>
     </Page>
   );
 };

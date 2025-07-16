@@ -49,7 +49,7 @@ const CapacitySlider = ({ value, onCapacityChange }) => {
     const sliderWidth = `${100 - labelWidthPercent}%`;
 
     return (
-        <div className="slider-container">
+        <div className="slider-container sticky-header">
             <Label style={{ paddingBottom: '20px', width: '100%' }}><Heading level={4} style={{ textAlign: 'center' }}>Traffic Percentage: {Math.round(interpolatedValue)}</Heading></Label>
             {/* <div>
                 <strong>Slider Position:</strong> {position.toFixed(2)} &nbsp;
