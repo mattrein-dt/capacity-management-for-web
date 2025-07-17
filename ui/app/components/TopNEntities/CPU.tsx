@@ -35,6 +35,8 @@ const QUERY = (topN, trafficChangePercent)=> {
         | fieldsRemove cpuUsage.AvgHigherThanMedian
         | sort \`Forecasted High Traffic CPU\` desc
         | limit toLong(${topN})
+
+        
         | fields hostName = \`Host Name\`, high = \`Forecasted High Traffic CPU\`, difference = \`CPU Difference\`
         `;
 }
@@ -76,7 +78,7 @@ export const CPU = ({topN, trafficChangePercent}) => {
     }, [data])
 
     return (
-        <DataTableV2 columns={columns} data={processedData} loading={isLoading}></DataTableV2>
+        <DataTableV2 columns={columns} data={processedData} loading={isLoading} fullWidth></DataTableV2>
     )
 }
 

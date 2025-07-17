@@ -55,9 +55,8 @@ export const Filters = ({ availableHosts, onFilterChange, onShowTopN }: any) => 
           </SelectV2.Content>
         </SelectV2>
       </FilterBar.Item>
-      <FilterBar.Item name="topn" label="TopN">
-        <Button onClick={onShowTopN} style={{float: 'right'}}>Details</Button>
-        {/* <NumberInput aria-label="Top N" defaultValue={defaultFilterState.topN.value} style={{ width: '200px' }} /> */}
+      <FilterBar.Item name="topn" label="TopN" showLabel={false}>
+        <Button onClick={onShowTopN} variant="accent" width="full">View Top Entities</Button>
       </FilterBar.Item>
     </FilterBar>
   );

@@ -1,11 +1,14 @@
 /* eslint-disable no-secrets/no-secrets */
-import React from "react";
+import React, { useMemo } from "react";
+
+import { DataTableV2, DataTableV2ColumnDef } from "@dynatrace/strato-components-preview/tables";
+import { useDql } from "@dynatrace-sdk/react-hooks";
 
 
-const QUERY = (topN)=> {
+const QUERY = (topN, trafficChangePercent)=> {
     return `
         timeseries {
-        cpuUsage = avg(dt.host.cpu.usage), 
+        diskRead = avg(dt.host.disk.read_time), 
         Traffic = avg(dt.host.cpu.load),
             filter:{
             dt.entity.host in [
@@ -13,32 +16,70 @@ const QUERY = (topN)=> {
                 by:{dt.entity.host}
                 | fields dt.entity.host
                 | dedup dt.entity.host
-            ]      
+            ]        
             }, by:{dt.entity.host}
-        },
+            },
         union: TRUE,
         interval: 5m
         | fieldsAdd Traffic.Median = arrayAvg(Traffic)
         | fieldsAdd Traffic.AvgLowerThanMedian = arrayAvg(iCollectArray(if(Traffic[] < Traffic.Median, Traffic[], else:null)))
         | fieldsAdd Traffic.AvgHigherThanMedian = arrayAvg(iCollectArray(if(Traffic[] > Traffic.Median, Traffic[], else:null)))
         | fieldsAdd Traffic.PercentChange = 100 * (Traffic.AvgHigherThanMedian - Traffic.AvgLowerThanMedian) / (Traffic.AvgLowerThanMedian)
-        | fieldsAdd cpuUsage.Median = arrayAvg(cpuUsage)
-        | fieldsAdd cpuUsage.AvgLowerThanMedian = arrayAvg(iCollectArray(if(cpuUsage[] < cpuUsage.Median, cpuUsage[], else: null)))
-        | fieldsAdd cpuUsage.AvgHigherThanMedian = arrayAvg(iCollectArray(if(cpuUsage[] > cpuUsage.Median, cpuUsage[], else: null)))
-        | fieldsAdd cpuUsage.PercentChange = 100 * (cpuUsage.AvgHigherThanMedian - cpuUsage.AvgLowerThanMedian) / (cpuUsage.AvgLowerThanMedian)
-        | fieldsAdd ForecastedHighTrafficCPU = cpuUsage.AvgHigherThanMedian*(1 + toDouble($TrafficChangePercent)*(cpuUsage.PercentChange/toDouble(Traffic.PercentChange))/100)
-        | fields \`Host Name\` = entityName(dt.entity.host), \`Forecasted High Traffic CPU\` = arrayMax(array(0, arrayMin(array(ForecastedHighTrafficCPU, 100)))), cpuUsage.AvgHigherThanMedian
-        | fieldsAdd \`CPU Difference\` = \`Forecasted High Traffic CPU\` - cpuUsage.AvgHigherThanMedian
-        | fieldsRemove cpuUsage.AvgHigherThanMedian
-        | sort \`Forecasted High Traffic CPU\` desc
+        | fieldsAdd diskRead.Median = arrayAvg(diskRead)
+        | fieldsAdd diskRead.AvgLowerThanMedian = arrayAvg(iCollectArray(if(diskRead[] < diskRead.Median, diskRead[], else: null)))
+        | fieldsAdd diskRead.AvgHigherThanMedian = arrayAvg(iCollectArray(if(diskRead[] > diskRead.Median, diskRead[], else: null)))
+        | fieldsAdd diskRead.PercentChange = 100 * (diskRead.AvgHigherThanMedian - diskRead.AvgLowerThanMedian) / (diskRead.AvgLowerThanMedian)
+        | fieldsAdd ForecastedDiskRead = diskRead.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(diskRead.PercentChange/toDouble(Traffic.PercentChange))/100)
+        | fields \`Host Name\` = entityName(dt.entity.host), \`Forecasted Disk Read Time\` = ForecastedDiskRead, diskRead.AvgHigherThanMedian
+        | fieldsAdd \`Disk Read Difference\` = \`Forecasted Disk Read Time\` - diskRead.AvgHigherThanMedian
+        | filterOut isNull(\`Forecasted Disk Read Time\`) or \`Forecasted Disk Read Time\` == toDouble("NaN")
+        | fieldsRemove diskRead.AvgHigherThanMedian
+        | sort \`Forecasted Disk Read Time\` desc
         | limit toLong(${topN})
+
+        
+        | fields hostName = \`Host Name\`, value = \`Forecasted Disk Read Time\`, difference = \`Disk Read Difference\`
         `;
 }
 
 
-export const CPU = ({topN}) => {
+export const DiskRead = ({topN, trafficChangePercent}) => {
+    type ProcessedData = {hostName: string, value: number, difference: number};
+
+    const columns = useMemo<DataTableV2ColumnDef<ProcessedData>[]>(
+        () => [
+            {
+                header: 'Host Name',
+                accessor: 'hostName',
+                id: 'hostName',
+                width: '2fr',
+            },
+            {
+                header: 'Forecasted Disk Read Time',
+                accessor: 'value',
+                id: 'value',
+                width: '1fr',
+            },
+            {
+                header: 'Disk Read Difference',
+                accessor: 'difference',
+                id: 'difference',
+                width: '1fr',
+            }
+        ],
+        []
+    );
+
+
+    const {data, isLoading, error} = useDql(QUERY(topN, trafficChangePercent));
+
+    const processedData: ProcessedData[] = useMemo(() => {
+        if(!data?.records) { return [] }
+        return data.records as ProcessedData[]
+    }, [data])
+
     return (
-        <>CPU: {topN}</>
-)
+        <DataTableV2 columns={columns} data={processedData} loading={isLoading} fullWidth></DataTableV2>
+    )
 }
 
