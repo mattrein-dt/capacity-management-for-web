@@ -13,6 +13,7 @@ import { TimeframeV2 } from "@dynatrace/strato-components-preview/core";
 import { subDays } from 'date-fns';
 import { Heading, Paragraph, Text } from "@dynatrace/strato-components/typography";
 import { SingleValue } from "@dynatrace/strato-components-preview/charts";
+import { MetricsDetail } from "./components/MetricsDetail";
 
 const today = new Date();
 today.setUTCHours(23, 0, 0, 0);
@@ -35,6 +36,8 @@ export const App = () => {
   const [trafficPercent, setTracfficPercent] = useState(100);
   const [selectedHosts, setSelectedHosts] = useState([]);
   const [timeframe, setTimeframe] = useState<TimeframeV2>(TIMEFRAME);
+
+  const [coreData, setCoreData] = useState()
 
   const { data, error, isLoading } = useDql({ query: HOSTS_QUERY });
 
@@ -63,11 +66,16 @@ export const App = () => {
         </Flex>
       </Page.Header>
       <Page.Main>
-        {/* <TitleBar>
+        <TitleBar>
+          <TitleBar.Title>Traffic Analysis</TitleBar.Title>
+          {/* <TitleBar.Subtitle>
+            Place your main content in this area
+          </TitleBar.Subtitle> */}
           <TitleBar.Action>
             <Page.PanelControlButton />
           </TitleBar.Action>
-        </TitleBar> */}
+        </TitleBar>
+
 
         {!hosts?.length ? <>Loading</> :
           <>
@@ -75,76 +83,26 @@ export const App = () => {
             {!selectedHosts.length ?
               <>Select hosts</> :
               <Routes>
-                <Route path="/" element={<Home timeframe={timeframe} hosts={selectedHosts} trafficPercent={trafficPercent} />} />
-                <Route path="/data" element={<Data />} />
+                <Route path="/" element={<Home timeframe={timeframe} hosts={selectedHosts} trafficPercent={trafficPercent} onChange={setCoreData}/>} />
               </Routes>
             }
           </>
         }
       </Page.Main>
-      <Page.DetailView style={{ display: 'flex', flexDirection: 'column' }}>
-        <TitleBar>
-          <TitleBar.Title>Metrics</TitleBar.Title>
-          {/* <TitleBar.Subtitle>
-            For content related to the main area
-          </TitleBar.Subtitle> */}
-          <TitleBar.Action>
-            <Page.PanelControlButton />
-          </TitleBar.Action>
-        </TitleBar>
-        <Container variant="accent"><Heading level={4}>Traffic Analysis</Heading></Container>
-        <Paragraph>
-          <Text as="p">Metric: value</Text>
-          <Text as="p">Metric: value</Text>
-          <Text as="p">Metric: value</Text>
-          <Text as="p">Metric: value</Text>
-        </Paragraph>
-
-        <Grid gridTemplateColumns="repeat(4, 1fr)">
-          <Container>
-            <div
-              style={{
-                width: '200px',
-                height: '200px',
-              }}>
-              <SingleValue data={0.84} unit={''} label="Low Traffic Average" />
-            </div>
-          </Container>
-          <Container>
-            <div
-              style={{
-                width: '200px',
-                height: '200px',
-              }}>
-              <SingleValue data={0.89} unit={''} label="Traffic Average" />
-            </div>
-          </Container>
-          <Container>
-            <div
-              style={{
-                width: '200px',
-                height: '200px',
-              }}>
-              <SingleValue data={0.96} unit={''} label="High Traffic Average" />
-            </div>
-          </Container>
-          <Container>
-            <div
-              style={{
-                width: '200px',
-                height: '200px',
-              }}>
-              <SingleValue data={14.2} unit={'%'} label="Traffic Change" />
-            </div>
-          </Container>
-        </Grid>
-
-
-
-
-
-
-      </Page.DetailView>
+      { coreData && 
+        <Page.DetailView style={{ display: 'flex', flexDirection: 'column' }}>
+          <TitleBar>
+            <TitleBar.Title>Metrics</TitleBar.Title>
+            {/* <TitleBar.Subtitle>
+              For content related to the main area
+            </TitleBar.Subtitle> */}
+            <TitleBar.Action>
+              <Page.PanelControlButton />
+            </TitleBar.Action>
+          </TitleBar>
+          <MetricsDetail coreData={coreData}/>
+        </Page.DetailView>
+      }
     </Page>
   );
 };

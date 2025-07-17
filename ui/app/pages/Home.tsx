@@ -13,10 +13,11 @@ import { TimeframeV2 } from "@dynatrace/strato-components-preview/core";
 type HomeProps = {
   timeframe: TimeframeV2,
   hosts: string[],
-  trafficPercent: number
+  trafficPercent: number,
+  onChange: (data: any) => void
 }
 
-export const Home = ({timeframe, hosts, trafficPercent }: HomeProps) => {
+export const Home = ({timeframe, hosts, trafficPercent, onChange}: HomeProps) => {
   const [parsedData, setParsedData] = useState<any>()
 
   function calculateForecast(median, percentChange, trafficLoadPercentChange, trafficPercent) {
@@ -55,6 +56,7 @@ export const Home = ({timeframe, hosts, trafficPercent }: HomeProps) => {
     d.diskFreeForecastedHigh = calculateForecast(coreData.diskFreeHigher, coreData.diskFreePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
 
     setParsedData(d)
+    onChange(d)
   }, [coreData, trafficPercent])
 
 
@@ -62,7 +64,7 @@ export const Home = ({timeframe, hosts, trafficPercent }: HomeProps) => {
     <>
       {!parsedData ? <>loading</> :
         <>
-          <Container variant="accent"><Heading level={4}>Traffic Analysis</Heading></Container>
+          {/* <Container variant="accent"><Heading level={4}>Traffic Analysis</Heading></Container> */}
           <TrafficAnalysis coreData={parsedData} />
           <Container variant="accent"><Heading level={4}>Forecast</Heading></Container>
           <Forecasts coreData={parsedData}/>

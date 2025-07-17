@@ -12,7 +12,6 @@ export const Forecast = ({label, metric, coreData, min=0, max=100, thresholds=[0
     { category: 'Forecast High', value: coreData[`${metric}ForecastedHigh`] },
   ];
 
-  console.log(thresholdData)
 
   let internalMax = Math.max(coreData[`${metric}Forecasted`], coreData[`${metric}Higher`], max)
   internalMax *= 1.05
