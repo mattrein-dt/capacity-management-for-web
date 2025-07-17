@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 
 import { useCurrentTheme } from "@dynatrace/strato-components/core";
-import { Container, Flex } from "@dynatrace/strato-components/layouts";
+import { Container, Divider, Flex } from "@dynatrace/strato-components/layouts";
 
 import { Heading } from "@dynatrace/strato-components/typography";
 import { TrafficAnalysis } from "../components/TrafficAnalysis";
@@ -66,7 +66,8 @@ export const Home = ({timeframe, hosts, trafficPercent, onChange}: HomeProps) =>
         <>
           {/* <Container variant="accent"><Heading level={4}>Traffic Analysis</Heading></Container> */}
           <TrafficAnalysis coreData={parsedData} />
-          <Container variant="accent"><Heading level={4}>Forecast</Heading></Container>
+          <Heading level={2}>Forecast</Heading>
+          <Divider></Divider>
           <Forecasts coreData={parsedData}/>
         </>
       }
