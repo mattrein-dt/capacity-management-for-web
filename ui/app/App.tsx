@@ -14,6 +14,9 @@ import { subDays } from 'date-fns';
 import { Heading, Paragraph, Text } from "@dynatrace/strato-components/typography";
 import { SingleValue } from "@dynatrace/strato-components-preview/charts";
 import { MetricsDetail } from "./components/MetricsDetail";
+import { Sheet } from "@dynatrace/strato-components-preview/overlays";
+import { Button } from "@dynatrace/strato-components/buttons";
+import { TopNEntities } from "./components/TopNEntities/TopNEntities";
 
 const today = new Date();
 today.setUTCHours(23, 0, 0, 0);
@@ -39,8 +42,11 @@ export const App = () => {
 
   const [coreData, setCoreData] = useState()
 
+  const [sheetOpen, setSheetOpen] = useState(false);
+
   const { data, error, isLoading } = useDql({ query: HOSTS_QUERY });
 
+  
   const hosts = useMemo<string[]>(() => {
     if (!data?.records) { return []; }
     return data.records[0].distinctHostNames as string[]
@@ -61,7 +67,7 @@ export const App = () => {
       <Page.Header>
         <Header timeframe={timeframe} onTimeframeChange={setTimeframe} />
         <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={32}>
-          <Filters availableHosts={hosts} onFilterChange={handleFilterChange} />
+          <Filters availableHosts={hosts} onFilterChange={handleFilterChange} onShowTopN={()=>setSheetOpen(true)}/>
           <CapacitySlider value={trafficPercent} onCapacityChange={onTrafficPercentChange} />
         </Flex>
       </Page.Header>
@@ -103,6 +109,18 @@ export const App = () => {
           <MetricsDetail coreData={coreData}/>
         </Page.DetailView>
       }
+      <Sheet
+        title={`Top ${10} impacted entities`}
+        show={sheetOpen}
+        onDismiss={() => setSheetOpen(false)}
+        actions={
+          <Button variant="emphasized" onClick={() => setSheetOpen(false)}>
+            Close
+          </Button>
+        }
+      >
+        <TopNEntities trafficChangePercent={trafficPercent}/>
+      </Sheet>
     </Page>
   );
 };

@@ -6,9 +6,10 @@ import {
   SelectV2,
 } from '@dynatrace/strato-components-preview/forms';
 import { Text } from '@dynatrace/strato-components/typography';
+import { Button } from "@dynatrace/strato-components/buttons";
 
 
-export const Filters = ({ availableHosts, onFilterChange }: any) => {
+export const Filters = ({ availableHosts, onFilterChange, onShowTopN }: any) => {
   const [selectedHosts, setSelectedHosts] = useState<string[]>([]);
   const defaultFilterState = {
     host: { value: selectedHosts },
@@ -55,7 +56,8 @@ export const Filters = ({ availableHosts, onFilterChange }: any) => {
         </SelectV2>
       </FilterBar.Item>
       <FilterBar.Item name="topn" label="TopN">
-        <NumberInput aria-label="Top N" defaultValue={defaultFilterState.topN.value} style={{ width: '200px' }} />
+        <Button onClick={onShowTopN} style={{float: 'right'}}>Details</Button>
+        {/* <NumberInput aria-label="Top N" defaultValue={defaultFilterState.topN.value} style={{ width: '200px' }} /> */}
       </FilterBar.Item>
     </FilterBar>
   );

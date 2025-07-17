@@ -9,12 +9,13 @@ import { Forecasts } from "../components/Forecasts";
 import { useDql } from "@dynatrace-sdk/react-hooks";
 import { DATA_QUERY, TOTAL_TRAFFIC_QUERY } from "../queries";
 import { TimeframeV2 } from "@dynatrace/strato-components-preview/core";
+import { Button } from "@dynatrace/strato-components/buttons";
 
 type HomeProps = {
   timeframe: TimeframeV2,
   hosts: string[],
   trafficPercent: number,
-  onChange: (data: any) => void
+  onChange: (data: any) => void,
 }
 
 export const Home = ({timeframe, hosts, trafficPercent, onChange}: HomeProps) => {
