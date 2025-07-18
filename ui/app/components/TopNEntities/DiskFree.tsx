@@ -80,7 +80,7 @@ export const DiskFree = ({topN, trafficChangePercent}) => {
     }, [data])
 
     return (
-        <DataTableV2 columns={columns} data={processedData} loading={isLoading} fullWidth></DataTableV2>
+        <DataTableV2 columns={columns} data={processedData} loading={isLoading} fullWidth style={{maxHeight: '15vh'}}></DataTableV2>
     )
 }
 
