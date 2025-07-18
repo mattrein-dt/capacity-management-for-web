@@ -78,6 +78,12 @@ interval: 5m
 
 // NEW OUTPUT
 
+  load.name = "Traffic",
+  load.average = trafficLoad.Median,
+  load.low = trafficLoad.AvgLowerThanMedian,
+  load.high = trafficLoad.AvgHigherThanMedian,
+  load.percentChange = trafficLoad.PercentChange,
+
   trafficLoadMedian = trafficLoad.Median,
   trafficLoadAvgLowerThanMedian = trafficLoad.AvgLowerThanMedian,
   trafficLoadAvgHigherThanMedian = trafficLoad.AvgHigherThanMedian,
@@ -110,6 +116,49 @@ interval: 5m
   diskFreePercentChange = diskFree.PercentChange,
   diskFreeLower = diskFree.AvgLowerThanMedian,
   diskFreeMedian = diskFree.Median,
-  diskFreeHigher = diskFree.AvgHigherThanMedian
+  diskFreeHigher = diskFree.AvgHigherThanMedian,
+
+
+  metric1.name = "CPU",
+  metric1.type = "percent",
+  metric1.low = cpuUsage.AvgLowerThanMedian,
+  metric1.average = cpuUsage.Median,
+  metric1.high = cpuUsage.AvgHigherThanMedian,
+  metric1.percentChange = cpuUsage.PercentChange,
+  metric1.thresholds = array(80,90),
+
+  metric2.name = "Memory",
+  metric2.type = "percent",
+  metric2.percentChange = memoryUsage.PercentChange,
+  metric2.low = memoryUsage.AvgLowerThanMedian,
+  metric2.average = memoryUsage.Median,
+  metric2.high = memoryUsage.AvgHigherThanMedian,
+  metric2.thresholds = array(80,90),
+
+  metric3.name = "Disk Read",
+  metric3.type = "time",
+  metric3.percentChange = diskRead.PercentChange,
+  metric3.low = diskRead.AvgLowerThanMedian,
+  metric3.average = diskRead.Median,
+  metric3.high = diskRead.AvgHigherThanMedian,
+  metric3.thresholds = array(1,1.5),
+  metric3.max = 3,
+  
+  metric4.name = "Disk Write",
+  metric4.type = "time",
+  metric4.percentChange = diskWrite.PercentChange,
+  metric4.low = diskWrite.AvgLowerThanMedian,
+  metric4.average = diskWrite.Median,
+  metric4.high = diskWrite.AvgHigherThanMedian,
+  metric4.thresholds = array(2,4),
+  metric4.max = 8,
+  
+  metric5.name = "Disk Free",
+  metric5.type = "percent",
+  metric5.percentChange = diskFree.PercentChange,
+  metric5.low = diskFree.AvgLowerThanMedian,
+  metric5.average = diskFree.Median,
+  metric5.high = diskFree.AvgHigherThanMedian,
+  metric5.thresholds = array(80,90)
 `
 }

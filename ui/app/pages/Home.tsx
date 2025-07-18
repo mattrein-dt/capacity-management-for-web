@@ -8,6 +8,7 @@ import { useDql } from "@dynatrace-sdk/react-hooks";
 import { DATA_QUERY } from "../queries";
 import { TimeframeV2 } from "@dynatrace/strato-components-preview/core";
 import { useSegments } from "@dynatrace/strato-components-preview/filters";
+import { Metric, Values } from "../models/metric";
 
 type HomeProps = {
   timeframe: TimeframeV2,
@@ -19,6 +20,7 @@ type HomeProps = {
 export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) => {
   const { segments } = useSegments();
   const [parsedData, setParsedData] = useState<any>()
+  const [newParsedData, setNewParsedData] = useState<any>()
 
   function calculateForecast(median, percentChange, trafficLoadPercentChange, trafficPercent) {
     const val = median * (1 + trafficPercent * (percentChange / trafficLoadPercentChange) / 100);
@@ -42,6 +44,38 @@ export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) 
 
   useEffect(() => {
     if (!coreData) { return }
+
+    const newParsedData: any = {};
+    newParsedData.load = {
+      name: coreData[`load.name`],
+      current: {
+        average: coreData[`load.average`],
+        low: coreData[`load.low`],
+        high: coreData[`load.high`],
+        percentChange: coreData[`load.percentChange`],
+      }
+    } as Metric
+
+    newParsedData.metrics = [];
+    for (let i = 1; i <= 5; i++) {
+      const metric = new Metric(
+        coreData[`metric${i}.name`],
+        coreData[`metric${i}.type`],
+        new Values(
+          coreData[`metric${i}.average`],
+          coreData[`metric${i}.low`],
+          coreData[`metric${i}.high`],
+          coreData[`metric${i}.percentChange`]
+        ),
+        coreData[`metric${i}.thresholds`],
+        coreData[`metric${i}.max`],
+      )
+      metric.calculateForecasts(newParsedData.load, trafficPercent)
+      newParsedData.metrics.push(metric);
+    }
+    console.log(newParsedData)
+    setNewParsedData(newParsedData)
+
     const d = Object.assign({}, coreData)
     d.cpuForecastedLow = calculateForecast(coreData.cpuLower, coreData.cpuPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
     d.memoryForecastedLow = calculateForecast(coreData.memoryLower, coreData.memoryPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
@@ -81,7 +115,7 @@ export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) 
     <>
       {!parsedData ? <>loading</> :
         <>
-          <TrafficAnalysis coreData={parsedData} />
+          <TrafficAnalysis data={newParsedData} />
         </>
       }
       <Heading level={2}>Forecast</Heading>
