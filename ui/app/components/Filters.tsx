@@ -1,34 +1,31 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import { FilterBar, useSegments } from '@dynatrace/strato-components-preview/filters';
-import {
-  NumberInput,
-  SelectV2,
-} from '@dynatrace/strato-components-preview/forms';
+import { SelectV2 } from '@dynatrace/strato-components-preview/forms';
 import { Text } from '@dynatrace/strato-components/typography';
 import { Button } from "@dynatrace/strato-components/buttons";
 import { HOSTS_QUERY } from "../queries";
 import { useDql } from "@dynatrace-sdk/react-hooks";
+import { ProgressCircle } from "@dynatrace/strato-components/content";
 
 
 export const Filters = ({ onFilterChange, onShowTopN }: any) => {
   const { segments } = useSegments();
   const [selectedHosts, setSelectedHosts] = useState<string[]>([]);
 
-  console.log(segments)
-  const { data, error, isLoading } = useDql({ query: HOSTS_QUERY, filterSegments: segments });
+  const { data, error, isLoading, refetch } = useDql({ query: HOSTS_QUERY, filterSegments: segments });
 
-  
+
   const availableHosts = useMemo<string[]>(() => {
     if (!data?.records) { return []; }
     return data.records[0].distinctHostNames as string[]
   }, [data])
 
-  
-  const defaultFilterState = {
-    host: { value: selectedHosts },
-    topN: { value: 10 },
-  };
+  useEffect(() => {
+    refetch()
+  }, [segments])
+
+  useEffect(() => {setSelectedHosts([])}, [availableHosts])
 
   return (
     <FilterBar
@@ -46,16 +43,20 @@ export const Filters = ({ onFilterChange, onShowTopN }: any) => {
           id="host-select"
           multiple
           aria-label="Hosts"
+          disabled={isLoading}
         >
           <SelectV2.Trigger width="200px">
             <SelectV2.DisplayValue>
-              <Text as="p">
-                {selectedHosts.length > 0
-                  ? selectedHosts.length + ' selected' : 'No host selected'}
-              </Text>
+              {isLoading ?
+                <ProgressCircle size="small"/> :
+                <Text as="p">
+                  {selectedHosts.length > 0
+                    ? selectedHosts.length + ' selected' : 'No host selected'}
+                </Text>
+              }
             </SelectV2.DisplayValue>
           </SelectV2.Trigger>
-          <SelectV2.Content>
+          <SelectV2.Content loading={isLoading}>
             <SelectV2.EmptyState>
               No matching hosts found.
             </SelectV2.EmptyState>
