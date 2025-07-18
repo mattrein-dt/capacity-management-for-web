@@ -55,6 +55,15 @@ export const Home = ({timeframe, hosts, trafficPercent, onChange}: HomeProps) =>
     d.diskReadForecastedHigh = calculateForecast(coreData.diskReadHigher, coreData.diskReadPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
     d.diskWriteForecastedHigh = calculateForecast(coreData.diskWriteHigher, coreData.diskWritePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
     d.diskFreeForecastedHigh = calculateForecast(coreData.diskFreeHigher, coreData.diskFreePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
+    
+    d.cpuHighPercentChange = 100 * (d.cpuForecastedHigh - d.cpuHigher) / d.cpuHigher
+    d.memoryHighPercentChange = 100 * (d.memoryForecastedHigh - d.memoryHigher) / d.memoryHigher
+    d.diskReadHighPercentChange = 100 * (d.diskReadForecastedHigh - d.diskReadHigher) / d.diskReadHigher
+    d.diskWriteHighPercentChange = 100 * (d.diskWriteForecastedHigh - d.diskWriteHigher) / d.diskWriteHigher
+    d.diskFreeHighPercentChange = 100 * (d.diskFreeForecastedHigh - d.diskFreeHigher) / d.diskFreeHigher
+
+
+    d.trafficChange = d.trafficLoadMedian + (d.trafficLoadMedian * (d.trafficLoadPercentChange / 100)) - d.trafficLoadMedian 
 
     setParsedData(d)
     onChange(d)

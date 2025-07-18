@@ -91,9 +91,9 @@ export const MetricsDetail = ({ coreData }: any) => {
 
     const trafficData = [
         {
-            average: 1.03,
-            changeAmount: .13,
-            changePercent: '13%'
+            average: coreData.trafficLoadMedian,
+            changeAmount: coreData.trafficChange,
+            changePercent: coreData.trafficLoadPercentChange
         },
     ]
 
@@ -122,6 +122,43 @@ export const MetricsDetail = ({ coreData }: any) => {
     );
 
 
+  const forecastData = [
+        {
+            metric: 'CPU',
+            low: coreData.cpuForecastedLow,
+            average: coreData.cpuForecasted,
+            high: coreData.cpuForecastedHigh,
+            change: coreData.cpuHighPercentChange
+        },
+        {
+            metric: 'Memory',
+            low: coreData.memoryForecastedLow,
+            average: coreData.memoryForecasted,
+            high: coreData.memoryForecastedHigh,
+            change: coreData.memoryHighPercentChange
+        },
+        {
+            metric: 'Disk Read',
+            low: coreData.diskReadForecastedLow,
+            average: coreData.diskReadForecasted,
+            high: coreData.diskReadForecastedHigh,
+            change: coreData.diskReadHighPercentChange
+        },
+        {
+            metric: 'Disk Write',
+            low: coreData.diskWriteForecastedLow,
+            average: coreData.diskWriteForecasted,
+            high: coreData.diskWriteForecastedHigh,
+            change: coreData.diskWriteHighPercentChange
+        },
+        {
+            metric: 'Disk Free',
+            low: coreData.diskFreeForecastedLow,
+            average: coreData.diskFreeMedian,
+            high: coreData.diskFreeForecastedHigh,
+            change: coreData.diskFreeHighPercentChange
+        },
+    ]
 
     return (
         <>
@@ -143,7 +180,7 @@ export const MetricsDetail = ({ coreData }: any) => {
                     contained: true,
                 }}
             />
-            <DataTableV2 columns={columns} data={data} fullWidth
+            <DataTableV2 columns={columns} data={forecastData} fullWidth
                 variant={{
                     rowDensity: 'comfortable',
                     rowSeparation: 'zebraStripes',

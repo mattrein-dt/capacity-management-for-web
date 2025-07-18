@@ -1,22 +1,20 @@
 import { Page, TitleBar } from "@dynatrace/strato-components-preview/layouts";
 import React, { useMemo, useState } from "react";
 import { Route, Routes } from "react-router-dom";
-import { Data } from "./pages/Data";
 import { Header } from "./components/Header";
 import { Home } from "./pages/Home";
 import { useDql } from "@dynatrace-sdk/react-hooks";
 import { HOSTS_QUERY } from "./queries";
-import { Container, Flex, Grid } from "@dynatrace/strato-components/layouts";
+import { Flex } from "@dynatrace/strato-components/layouts";
 import { Filters } from "./components/Filters";
 import CapacitySlider from "./components/CapacitySlider";
 import { TimeframeV2 } from "@dynatrace/strato-components-preview/core";
 import { subDays } from 'date-fns';
-import { Heading, Paragraph, Text } from "@dynatrace/strato-components/typography";
-import { SingleValue } from "@dynatrace/strato-components-preview/charts";
 import { MetricsDetail } from "./components/MetricsDetail";
 import { Sheet } from "@dynatrace/strato-components-preview/overlays";
 import { Button } from "@dynatrace/strato-components/buttons";
 import { TopNEntities } from "./components/TopNEntities/TopNEntities";
+import { SegmentTimelineFilter } from "./components/SegmentTimeframeSelector";
 
 const today = new Date();
 today.setUTCHours(23, 0, 0, 0);
@@ -62,12 +60,20 @@ export const App = () => {
     setTracfficPercent(newValue)
   }
 
+
+  const handleTimeframeChange = (timeframe) => {
+    console.log(timeframe)
+  }
+
   return (
     <Page>
       <Page.Header>
         <Header timeframe={timeframe} onTimeframeChange={setTimeframe} />
-        <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={32}>
+        <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={32} alignContent="space-between">
           <Filters availableHosts={hosts} onFilterChange={handleFilterChange} onShowTopN={()=>setSheetOpen(true)}/>
+          <SegmentTimelineFilter timeframe={timeframe} onTimeframeChange={setTimeframe}/>
+        </Flex>
+        <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={32}>
           <CapacitySlider value={trafficPercent} onCapacityChange={onTrafficPercentChange} />
         </Flex>
       </Page.Header>

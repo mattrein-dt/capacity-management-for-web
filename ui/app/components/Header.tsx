@@ -12,7 +12,7 @@ export const Header = ({timeframe, onTimeframeChange}) => {
           Explore Data
         </AppHeader.NavItem> */}
       </AppHeader.NavItems>
-      <AppHeader.Menus><SegmentTimelineFilter timeframe={timeframe} onTimeframeChange={onTimeframeChange}/></AppHeader.Menus>
+      <AppHeader.Menus></AppHeader.Menus>
       
     </AppHeader>
   );

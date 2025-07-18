@@ -211,7 +211,7 @@ export const TotalTraffic = ({ data, isLoading }: any) => {
           <SingleValue.Trend
             direction={'upward'}
             showIcon={true}
-            value={60.27}
+            value={0.0}
             inverseTrend={'color'}
             colorsOverride={trendColorsOverride}
             formatter={percentFormatter}
