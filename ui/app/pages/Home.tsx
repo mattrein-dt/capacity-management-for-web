@@ -115,7 +115,7 @@ export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) 
     <>
       {!parsedData ? <>loading</> :
         <>
-          <TrafficAnalysis data={newParsedData} />
+          <TrafficAnalysis data={newParsedData} timeframe={timeframe} />
         </>
       }
       <Heading level={2}>Forecast</Heading>
