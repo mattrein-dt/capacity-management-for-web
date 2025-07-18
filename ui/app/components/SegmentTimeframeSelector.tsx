@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { useCurrentTheme } from "@dynatrace/strato-components/core";
 import { Flex } from "@dynatrace/strato-components/layouts";
 
-import { SegmentSelector } from '@dynatrace/strato-components-preview/filters';
+import { SegmentSelector, useSegments } from '@dynatrace/strato-components-preview/filters';
 import { InputGroup } from '@dynatrace/strato-components-preview/layouts';
 import { TimeframeSelector, SelectV2 } from '@dynatrace/strato-components-preview/forms';
 import { Text } from '@dynatrace/strato-components/typography';
@@ -21,7 +21,7 @@ const REFRESH_INTERVALS: Intervals[] = [
 ]
 
 export const SegmentTimelineFilter = ({timeframe, onTimeframeChange}) => {
-
+    const { segments } = useSegments();
     /*
       const defaultFilterState = {
         text: { value: 'Dynatrace' },
@@ -52,9 +52,9 @@ export const SegmentTimelineFilter = ({timeframe, onTimeframeChange}) => {
 
     const theme = useCurrentTheme();
     return (
-        <Flex flexDirection="row" justifyContent="end" padding={2}>
-            <SegmentSelector />
-            <InputGroup>
+        <Flex flexDirection="row" justifyContent="start" padding={2}>
+            <SegmentSelector/>
+            <InputGroup style={{alignItems: 'start'}}>
                 <TimeframeSelector value={timeframe} onChange={onTimeframeChange}/>
                 <SelectV2
                     value={refreshInterval} onChange={setRefreshInterval} 

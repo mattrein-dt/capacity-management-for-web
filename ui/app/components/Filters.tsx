@@ -1,16 +1,30 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 
-import { FilterBar } from '@dynatrace/strato-components-preview/filters';
+import { FilterBar, useSegments } from '@dynatrace/strato-components-preview/filters';
 import {
   NumberInput,
   SelectV2,
 } from '@dynatrace/strato-components-preview/forms';
 import { Text } from '@dynatrace/strato-components/typography';
 import { Button } from "@dynatrace/strato-components/buttons";
+import { HOSTS_QUERY } from "../queries";
+import { useDql } from "@dynatrace-sdk/react-hooks";
 
 
-export const Filters = ({ availableHosts, onFilterChange, onShowTopN }: any) => {
+export const Filters = ({ onFilterChange, onShowTopN }: any) => {
+  const { segments } = useSegments();
   const [selectedHosts, setSelectedHosts] = useState<string[]>([]);
+
+  console.log(segments)
+  const { data, error, isLoading } = useDql({ query: HOSTS_QUERY, filterSegments: segments });
+
+  
+  const availableHosts = useMemo<string[]>(() => {
+    if (!data?.records) { return []; }
+    return data.records[0].distinctHostNames as string[]
+  }, [data])
+
+  
   const defaultFilterState = {
     host: { value: selectedHosts },
     topN: { value: 10 },

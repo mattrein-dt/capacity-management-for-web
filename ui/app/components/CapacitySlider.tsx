@@ -50,7 +50,7 @@ const CapacitySlider = ({ value, onCapacityChange }) => {
 
     return (
         <div className="slider-container sticky-header">
-            <Label style={{ paddingBottom: '20px', width: '100%' }}><Heading level={4} style={{ textAlign: 'center' }}>Traffic Percentage: {Math.round(interpolatedValue)}</Heading></Label>
+            <Label style={{ paddingBottom: '20px', width: '100%' }}><Heading level={6} style={{ textAlign: 'center' }}>Traffic Percentage: {Math.round(interpolatedValue)}</Heading></Label>
             {/* <div>
                 <strong>Slider Position:</strong> {position.toFixed(2)} &nbsp;
                 <strong>Interpolated Value:</strong> {Math.round(interpolatedValue)}
