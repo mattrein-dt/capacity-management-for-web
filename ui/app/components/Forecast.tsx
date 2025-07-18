@@ -2,35 +2,36 @@ import React from 'react';
 import { CategoricalBarChart } from '@dynatrace/strato-components-preview/charts';
 import { Heading } from '@dynatrace/strato-components/typography';
 
-export const Forecast = ({label, metric, coreData, min=0, max=100, thresholds=[0,80,90,100]}) => {
-  const hasData = coreData[`${metric}Lower`] && coreData[`${metric}Median`] && coreData[`${metric}Higher`];
+export const Forecast = ({label, data}) => {
+  console.log(data)
+  const hasData = data.current.average && data.current.low && data.current.high;
   const thresholdData = [
-    { category: 'Low Traffic Average', value: coreData[`${metric}Lower`] },
-    { category: 'Current Average', value: coreData[`${metric}Median`] },
-    { category: 'High Traffic Average', value: coreData[`${metric}Higher`] },
-    { category: 'Forecast Low', value: coreData[`${metric}ForecastedLow`] },
-    { category: 'Forecast Average', value: coreData[`${metric}Forecasted`] },
-    { category: 'Forecast High', value: coreData[`${metric}ForecastedHigh`] },
+    { category: 'Low Traffic Average', value: data.current.low },
+    { category: 'Current Average', value: data.current.average },
+    { category: 'High Traffic Average', value: data.current.high },
+    { category: 'Forecast Low', value: data.forecast.low },
+    { category: 'Forecast Average', value: data.forecast.average },
+    { category: 'Forecast High', value: data.forecast.high },
   ];
 
 
-  let internalMax = Math.max(coreData[`${metric}ForecastedHigh`], coreData[`${metric}Higher`], max)
+  let internalMax = Math.max(data.forecast.high, data.current.high, (data.max || 100))
   internalMax *= 1.05
   return (
     <>
     <Heading level={6}>{label}</Heading>
     <CategoricalBarChart layout="horizontal" data={hasData ? thresholdData : []} height={150} colorPaletteMode='multi-color' colorPalette="blue-steel-inverted">
-      <CategoricalBarChart.ValueAxis min={min} max={internalMax}/>
+      <CategoricalBarChart.ValueAxis min={0} max={internalMax}/>
       <CategoricalBarChart.Threshold
-        data={{ min: thresholds[0], max: thresholds[1] }}
+        data={{ min: 0, max: data.thresholds[0] }}
         color="#00D26A"
       />
       <CategoricalBarChart.Threshold
-        data={{ min: thresholds[1], max: thresholds[2] }}
+        data={{ min: data.thresholds[0], max: data.thresholds[1] }}
         color="#FCD53F"
       />
       <CategoricalBarChart.Threshold
-        data={{ min: thresholds[2], max: internalMax }}
+        data={{ min: data.thresholds[1], max: internalMax }}
         color="#F8312F"
       />
       <CategoricalBarChart.Legend hidden={true} />
