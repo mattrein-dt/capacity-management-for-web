@@ -93,7 +93,7 @@ export const App = () => {
         }
       </Page.Main>
       { coreData && 
-        <Page.DetailView style={{ display: 'flex', flexDirection: 'column' }}>
+        <Page.DetailView style={{ display: 'flex', flexDirection: 'column' }} defaultDismissed={true}>
           <TitleBar>
             <TitleBar.Title>Metrics</TitleBar.Title>
             {/* <TitleBar.Subtitle>
