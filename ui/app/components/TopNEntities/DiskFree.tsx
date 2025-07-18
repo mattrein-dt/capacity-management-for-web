@@ -33,7 +33,7 @@ const QUERY = (topN, trafficChangePercent)=> {
         | fieldsAdd diskUsage.AvgHigherThanMedian = arrayAvg(iCollectArray(if(diskUsage[] > diskUsage.Median, diskUsage[], else: null)))
         | fieldsAdd diskUsage.PercentChange = 100 * (diskUsage.AvgHigherThanMedian - diskUsage.AvgLowerThanMedian) / (diskUsage.AvgLowerThanMedian)
         | fieldsAdd ForecastedHighTrafficDisk = diskUsage.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(diskUsage.PercentChange/toDouble(Traffic.PercentChange))/100)
-        | fields \`Host Name\` = entityName(dt.entity.host), \`Forecasted High Traffic Disk\` = arrayMax(array(0, arrayMin(array(ForecastedHighTrafficDisk, 100)))), diskUsage.AvgHigherThanMedian
+        | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://guu84124.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Forecasted High Traffic Disk\` = arrayMax(array(0, arrayMin(array(ForecastedHighTrafficDisk, 100)))), diskUsage.AvgHigherThanMedian
         | fieldsAdd \`Disk Difference\` = \`Forecasted High Traffic Disk\` - diskUsage.AvgHigherThanMedian
         | fieldsRemove diskUsage.AvgHigherThanMedian
         | sort \`Forecasted High Traffic Disk\` desc
@@ -57,6 +57,7 @@ export const DiskFree = ({topN, trafficChangePercent}) => {
                 accessor: 'hostName',
                 id: 'hostName',
                 width: '2fr',
+                columnType: 'markdown'
             },
             {
                 header: 'Forecasted High Traffic Disk',

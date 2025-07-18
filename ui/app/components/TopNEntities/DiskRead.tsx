@@ -31,7 +31,7 @@ const QUERY = (topN, trafficChangePercent)=> {
         | fieldsAdd diskRead.AvgHigherThanMedian = arrayAvg(iCollectArray(if(diskRead[] > diskRead.Median, diskRead[], else: null)))
         | fieldsAdd diskRead.PercentChange = 100 * (diskRead.AvgHigherThanMedian - diskRead.AvgLowerThanMedian) / (diskRead.AvgLowerThanMedian)
         | fieldsAdd ForecastedDiskRead = diskRead.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(diskRead.PercentChange/toDouble(Traffic.PercentChange))/100)
-        | fields \`Host Name\` = entityName(dt.entity.host), \`Forecasted Disk Read Time\` = ForecastedDiskRead, diskRead.AvgHigherThanMedian
+        | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://guu84124.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Forecasted Disk Read Time\` = ForecastedDiskRead, diskRead.AvgHigherThanMedian
         | fieldsAdd \`Disk Read Difference\` = \`Forecasted Disk Read Time\` - diskRead.AvgHigherThanMedian
         | filterOut isNull(\`Forecasted Disk Read Time\`) or \`Forecasted Disk Read Time\` == toDouble("NaN")
         | fieldsRemove diskRead.AvgHigherThanMedian
@@ -56,6 +56,7 @@ export const DiskRead = ({topN, trafficChangePercent}) => {
                 accessor: 'hostName',
                 id: 'hostName',
                 width: '2fr',
+                columnType: 'markdown'
             },
             {
                 header: 'Forecasted Disk Read Time',

@@ -31,7 +31,7 @@ const QUERY = (topN, trafficChangePercent)=> {
         | fieldsAdd cpuUsage.AvgHigherThanMedian = arrayAvg(iCollectArray(if(cpuUsage[] > cpuUsage.Median, cpuUsage[], else: null)))
         | fieldsAdd cpuUsage.PercentChange = 100 * (cpuUsage.AvgHigherThanMedian - cpuUsage.AvgLowerThanMedian) / (cpuUsage.AvgLowerThanMedian)
         | fieldsAdd ForecastedHighTrafficCPU = cpuUsage.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(cpuUsage.PercentChange/toDouble(Traffic.PercentChange))/100)
-        | fields \`Host Name\` = entityName(dt.entity.host), \`Forecasted High Traffic CPU\` = arrayMax(array(0, arrayMin(array(ForecastedHighTrafficCPU, 100)))), cpuUsage.AvgHigherThanMedian
+        | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://guu84124.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Forecasted High Traffic CPU\` = arrayMax(array(0, arrayMin(array(ForecastedHighTrafficCPU, 100)))), cpuUsage.AvgHigherThanMedian
         | fieldsAdd \`CPU Difference\` = \`Forecasted High Traffic CPU\` - cpuUsage.AvgHigherThanMedian
         | fieldsRemove cpuUsage.AvgHigherThanMedian
         | sort \`Forecasted High Traffic CPU\` desc
@@ -54,6 +54,7 @@ export const CPU = ({topN, trafficChangePercent}) => {
                 accessor: 'hostName',
                 id: 'hostName',
                 width: '2fr',
+                columnType: 'markdown'
             },
             {
                 header: 'Forecasted High Traffic Memory',

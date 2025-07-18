@@ -32,7 +32,7 @@ const QUERY = (topN, trafficChangePercent)=> {
         | fieldsAdd diskWrite.AvgHigherThanMedian = arrayAvg(iCollectArray(if(diskWrite[] > diskWrite.Median, diskWrite[], else: null)))
         | fieldsAdd diskWrite.PercentChange = 100 * (diskWrite.AvgHigherThanMedian - diskWrite.AvgLowerThanMedian) / (diskWrite.AvgLowerThanMedian)
         | fieldsAdd ForecastedDiskWrite = diskWrite.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(diskWrite.PercentChange/toDouble(Traffic.PercentChange))/100)
-        | fields \`Host Name\` = entityName(dt.entity.host), \`Forecasted Disk Write Time\` = ForecastedDiskWrite, diskWrite.AvgHigherThanMedian
+        | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://guu84124.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Forecasted Disk Write Time\` = ForecastedDiskWrite, diskWrite.AvgHigherThanMedian
         | fieldsAdd \`Disk Write Difference\` = \`Forecasted Disk Write Time\` - diskWrite.AvgHigherThanMedian
         | fieldsRemove diskWrite.AvgHigherThanMedian
         | sort \`Forecasted Disk Write Time\` desc
@@ -57,6 +57,7 @@ export const DiskWrite = ({topN, trafficChangePercent}) => {
                 accessor: 'hostName',
                 id: 'hostName',
                 width: '2fr',
+                columnType: 'markdown'
             },
             {
                 header: 'Forecasted Disk Write Time',
