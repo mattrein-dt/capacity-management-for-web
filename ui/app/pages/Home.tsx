@@ -4,19 +4,20 @@ import { Divider } from "@dynatrace/strato-components/layouts";
 import { Heading } from "@dynatrace/strato-components/typography";
 import { TrafficAnalysis } from "../components/TrafficAnalysis";
 import { Forecasts } from "../components/Forecasts";
-import { FilterSegments, useDql } from "@dynatrace-sdk/react-hooks";
+import { useDql } from "@dynatrace-sdk/react-hooks";
 import { DATA_QUERY } from "../queries";
 import { TimeframeV2 } from "@dynatrace/strato-components-preview/core";
+import { useSegments } from "@dynatrace/strato-components-preview/filters";
 
 type HomeProps = {
   timeframe: TimeframeV2,
-  segments: FilterSegments | null,
   hosts: string[],
   trafficPercent: number,
   onChange: (data: any) => void,
 }
 
-export const Home = ({ timeframe, segments, hosts, trafficPercent, onChange }: HomeProps) => {
+export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) => {
+  const { segments } = useSegments();
   const [parsedData, setParsedData] = useState<any>()
 
   function calculateForecast(median, percentChange, trafficLoadPercentChange, trafficPercent) {
@@ -24,9 +25,7 @@ export const Home = ({ timeframe, segments, hosts, trafficPercent, onChange }: H
     return Math.max(0, Math.min(100, val))
   }
 
-  // console.log(`hosts: ${hosts.length}`)
-  // console.log(DATA_QUERY(hosts))
-  const { data, isLoading, error } = useDql(
+  const { data, isLoading, error, refetch } = useDql(
     {
       query: DATA_QUERY(hosts),
       defaultTimeframeStart: timeframe.from.absoluteDate,
@@ -75,6 +74,8 @@ export const Home = ({ timeframe, segments, hosts, trafficPercent, onChange }: H
     onChange(d)
   }, [coreData, trafficPercent])
 
+
+  useEffect(()=>{refetch()}, [segments])
 
   return (
     <>

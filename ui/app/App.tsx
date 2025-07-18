@@ -1,10 +1,8 @@
 import { Page, TitleBar } from "@dynatrace/strato-components-preview/layouts";
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Header } from "./components/Header";
 import { Home } from "./pages/Home";
-import { FilterSegments, useDql } from "@dynatrace-sdk/react-hooks";
-import { HOSTS_QUERY } from "./queries";
 import { Flex } from "@dynatrace/strato-components/layouts";
 import { Filters } from "./components/Filters";
 import CapacitySlider from "./components/CapacitySlider";
@@ -37,7 +35,6 @@ export const App = () => {
   const [trafficPercent, setTracfficPercent] = useState(100);
   const [selectedHosts, setSelectedHosts] = useState([]);
   const [timeframe, setTimeframe] = useState<TimeframeV2>(TIMEFRAME);
-  const [segments, setSegments] = useState<FilterSegments | null>(null);
 
   const [coreData, setCoreData] = useState()
 
@@ -51,17 +48,12 @@ export const App = () => {
     setTracfficPercent(newValue)
   }
 
-
-  const handleTimeframeChange = (timeframe) => {
-    console.log(timeframe)
-  }
-
   return (
     <Page>
       <Page.Header>
         <Header timeframe={timeframe} onTimeframeChange={setTimeframe} />
         <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={0} style={{justifyContent: 'space-between'}}>
-          <Filters segments={segments} onFilterChange={handleFilterChange} onShowTopN={()=>setSheetOpen(true)}/>
+          <Filters onFilterChange={handleFilterChange} onShowTopN={()=>setSheetOpen(true)}/>
           <SegmentTimelineFilter timeframe={timeframe} onTimeframeChange={setTimeframe}/>
         </Flex>
         <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={6}>
@@ -86,7 +78,7 @@ export const App = () => {
             {!selectedHosts.length ?
               <>Select hosts</> :
               <Routes>
-                <Route path="/" element={<Home timeframe={timeframe} segments={segments} hosts={selectedHosts} trafficPercent={trafficPercent} onChange={setCoreData}/>} />
+                <Route path="/" element={<Home timeframe={timeframe} hosts={selectedHosts} trafficPercent={trafficPercent} onChange={setCoreData}/>} />
               </Routes>
             }
           </>

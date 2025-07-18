@@ -3,6 +3,7 @@ import React, { useMemo } from "react";
 
 import { DataTableV2, DataTableV2ColumnDef } from "@dynatrace/strato-components-preview/tables";
 import { useDql } from "@dynatrace-sdk/react-hooks";
+import { useSegments } from "@dynatrace/strato-components-preview/filters";
 
 
 const QUERY = (topN, trafficChangePercent)=> {
@@ -44,6 +45,8 @@ const QUERY = (topN, trafficChangePercent)=> {
 
 
 export const DiskRead = ({topN, trafficChangePercent}) => {
+    const { segments } = useSegments();
+
     type ProcessedData = {hostName: string, value: number, difference: number};
 
     const columns = useMemo<DataTableV2ColumnDef<ProcessedData>[]>(
@@ -71,7 +74,7 @@ export const DiskRead = ({topN, trafficChangePercent}) => {
     );
 
 
-    const {data, isLoading, error} = useDql(QUERY(topN, trafficChangePercent));
+    const {data, isLoading, error} = useDql({query: QUERY(topN, trafficChangePercent), filterSegments: segments});
 
     const processedData: ProcessedData[] = useMemo(() => {
         if(!data?.records) { return [] }
