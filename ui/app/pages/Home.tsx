@@ -75,16 +75,19 @@ export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) 
   }, [coreData, trafficPercent])
 
 
-  useEffect(()=>{refetch()}, [segments])
+  useEffect(() => { refetch() }, [segments])
 
   return (
     <>
       {!parsedData ? <>loading</> :
         <>
-          {/* <Container variant="accent"><Heading level={4}>Traffic Analysis</Heading></Container> */}
           <TrafficAnalysis coreData={parsedData} />
-          <Heading level={2}>Forecast</Heading>
-          <Divider></Divider>
+        </>
+      }
+      <Heading level={2}>Forecast</Heading>
+      <Divider></Divider>
+      {!parsedData ? <>loading</> :
+        <>
           <Forecasts coreData={parsedData} />
         </>
       }

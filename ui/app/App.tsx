@@ -52,39 +52,33 @@ export const App = () => {
     <Page>
       <Page.Header>
         <Header timeframe={timeframe} onTimeframeChange={setTimeframe} />
-        <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={0} style={{justifyContent: 'space-between'}}>
-          <Filters onFilterChange={handleFilterChange} onShowTopN={()=>setSheetOpen(true)}/>
-          <SegmentTimelineFilter timeframe={timeframe} onTimeframeChange={setTimeframe}/>
+        <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={0} style={{ justifyContent: 'space-between' }}>
+          <Filters onFilterChange={handleFilterChange} onShowTopN={() => setSheetOpen(true)} />
+          <SegmentTimelineFilter timeframe={timeframe} onTimeframeChange={setTimeframe} />
         </Flex>
         <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={6}>
           <CapacitySlider value={trafficPercent} onCapacityChange={onTrafficPercentChange} />
         </Flex>
       </Page.Header>
       <Page.Main>
-        <TitleBar>
-          <TitleBar.Title>Traffic Analysis</TitleBar.Title>
-          {/* <TitleBar.Subtitle>
-            Place your main content in this area
-          </TitleBar.Subtitle> */}
-          <TitleBar.Action>
-            <Page.PanelControlButton />
-          </TitleBar.Action>
-        </TitleBar>
-
-
-        {!selectedHosts?.length ? <>Loading</> :
-          <>
-
-            {!selectedHosts.length ?
-              <>Select hosts</> :
-              <Routes>
-                <Route path="/" element={<Home timeframe={timeframe} hosts={selectedHosts} trafficPercent={trafficPercent} onChange={setCoreData}/>} />
-              </Routes>
-            }
-          </>
+        {
+          !selectedHosts.length
+            ?
+            <>select hosts</>
+            :
+            <>
+              <TitleBar>
+                <TitleBar.Title>Traffic Analysis</TitleBar.Title>
+                <TitleBar.Action>
+                  <Page.PanelControlButton />
+                </TitleBar.Action>
+              </TitleBar>
+              <Home timeframe={timeframe} hosts={selectedHosts} trafficPercent={trafficPercent} onChange={setCoreData} />
+            </>
         }
+
       </Page.Main>
-      { coreData && 
+      {coreData &&
         <Page.DetailView style={{ display: 'flex', flexDirection: 'column' }} defaultDismissed={true}>
           <TitleBar>
             <TitleBar.Title>Metrics</TitleBar.Title>
@@ -95,7 +89,7 @@ export const App = () => {
               <Page.PanelControlButton />
             </TitleBar.Action>
           </TitleBar>
-          <MetricsDetail coreData={coreData}/>
+          <MetricsDetail coreData={coreData} />
         </Page.DetailView>
       }
       <Sheet
@@ -108,7 +102,7 @@ export const App = () => {
           </Button>
         }
       >
-        <TopNEntities trafficChangePercent={trafficPercent}/>
+        <TopNEntities trafficChangePercent={trafficPercent} />
       </Sheet>
     </Page>
   );
