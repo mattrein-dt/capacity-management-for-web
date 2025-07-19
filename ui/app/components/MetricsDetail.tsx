@@ -5,55 +5,28 @@ import { DataTableV2, DataTableV2ColumnDef } from "@dynatrace/strato-components-
 
 
 
-export const MetricsDetail = ({ coreData }: any) => {
+export const MetricsDetail = ({ data }: any) => {
 
-
-    const data = [
+    const currentData = [
         {
-            metric: 'Traffic',
-            low: coreData.trafficLoadAvgLowerThanMedian,
-            average: coreData.trafficLoadMedian,
-            high: coreData.trafficLoadAvgHigherThanMedian,
-            change: coreData.trafficLoadPercentChange
-        },
-        {
-            metric: 'CPU',
-            low: coreData.cpuLower,
-            average: coreData.cpuMedian,
-            high: coreData.cpuHigher,
-            change: coreData.cpuPercentChange
-        },
-        {
-            metric: 'Memory',
-            low: coreData.memoryLower,
-            average: coreData.memoryMedian,
-            high: coreData.memoryHigher,
-            change: coreData.memoryPercentChange
-        },
-        {
-            metric: 'Disk Read',
-            low: coreData.diskReadLower,
-            average: coreData.diskReadMedian,
-            high: coreData.diskReadHigher,
-            change: coreData.diskReadPercentChange
-        },
-        {
-            metric: 'Disk Write',
-            low: coreData.diskWriteLower,
-            average: coreData.diskWriteMedian,
-            high: coreData.diskWriteHigher,
-            change: coreData.diskWritePercentChange
-        },
-        {
-            metric: 'Disk Free',
-            low: coreData.diskFreeLower,
-            average: coreData.diskFreeMedian,
-            high: coreData.diskFreeHigher,
-            change: coreData.diskFreePercentChange
+            metric: data.load.name,
+            low: data.load.current.low,
+            average: data.load.current.average,
+            high: data.load.current.high,
+            change: data.load.current.percentChange
         },
     ]
+    for(let i = 0; i < data.metrics.length; i++) {
+        currentData.push({
+            metric: data.metrics[i].name,
+            low: data.metrics[i].current.low,
+            average: data.metrics[i].current.average,
+            high: data.metrics[i].current.high,
+            change: data.metrics[i].current.percentChange
+        })
+    }
 
-    const columns = useMemo<DataTableV2ColumnDef<(typeof data)[number]>[]>(
+    const columns = useMemo<DataTableV2ColumnDef<(typeof currentData)[number]>[]>(
         () => [
             {
                 header: 'Metric',
@@ -91,9 +64,9 @@ export const MetricsDetail = ({ coreData }: any) => {
 
     const trafficData = [
         {
-            average: coreData.trafficLoadMedian,
-            changeAmount: coreData.trafficChange,
-            changePercent: coreData.trafficLoadPercentChange
+            average: data.load.current.average,
+            changeAmount: data.loadChange,
+            changePercent: data.load.current.percentChange
         },
     ]
 
@@ -121,49 +94,59 @@ export const MetricsDetail = ({ coreData }: any) => {
         []
     );
 
+    const forecastData: any[] = [];
+    for(let i = 0; i < data.metrics.length; i++) {
+        forecastData.push({
+            metric: data.metrics[i].name,
+            low: data.metrics[i].forecast.low,
+            average: data.metrics[i].forecast.average,
+            high: data.metrics[i].forecast.high,
+            change: data.metrics[i].forecast.percentChange
+        })
+    }
 
-  const forecastData = [
-        {
-            metric: 'CPU',
-            low: coreData.cpuForecastedLow,
-            average: coreData.cpuForecasted,
-            high: coreData.cpuForecastedHigh,
-            change: coreData.cpuHighPercentChange
-        },
-        {
-            metric: 'Memory',
-            low: coreData.memoryForecastedLow,
-            average: coreData.memoryForecasted,
-            high: coreData.memoryForecastedHigh,
-            change: coreData.memoryHighPercentChange
-        },
-        {
-            metric: 'Disk Read',
-            low: coreData.diskReadForecastedLow,
-            average: coreData.diskReadForecasted,
-            high: coreData.diskReadForecastedHigh,
-            change: coreData.diskReadHighPercentChange
-        },
-        {
-            metric: 'Disk Write',
-            low: coreData.diskWriteForecastedLow,
-            average: coreData.diskWriteForecasted,
-            high: coreData.diskWriteForecastedHigh,
-            change: coreData.diskWriteHighPercentChange
-        },
-        {
-            metric: 'Disk Free',
-            low: coreData.diskFreeForecastedLow,
-            average: coreData.diskFreeMedian,
-            high: coreData.diskFreeForecastedHigh,
-            change: coreData.diskFreeHighPercentChange
-        },
-    ]
+//   const forecastData = [
+//         {
+//             metric: 'CPU',
+//             low: coreData.cpuForecastedLow,
+//             average: coreData.cpuForecasted,
+//             high: coreData.cpuForecastedHigh,
+//             change: coreData.cpuHighPercentChange
+//         },
+//         {
+//             metric: 'Memory',
+//             low: coreData.memoryForecastedLow,
+//             average: coreData.memoryForecasted,
+//             high: coreData.memoryForecastedHigh,
+//             change: coreData.memoryHighPercentChange
+//         },
+//         {
+//             metric: 'Disk Read',
+//             low: coreData.diskReadForecastedLow,
+//             average: coreData.diskReadForecasted,
+//             high: coreData.diskReadForecastedHigh,
+//             change: coreData.diskReadHighPercentChange
+//         },
+//         {
+//             metric: 'Disk Write',
+//             low: coreData.diskWriteForecastedLow,
+//             average: coreData.diskWriteForecasted,
+//             high: coreData.diskWriteForecastedHigh,
+//             change: coreData.diskWriteHighPercentChange
+//         },
+//         {
+//             metric: 'Disk Free',
+//             low: coreData.diskFreeForecastedLow,
+//             average: coreData.diskFreeMedian,
+//             high: coreData.diskFreeForecastedHigh,
+//             change: coreData.diskFreeHighPercentChange
+//         },
+//     ]
 
     return (
         <>
             <Heading level={3} style={{paddingTop: '20px'}}>Current</Heading>
-            <DataTableV2 columns={columns} data={data} fullWidth style={{ height: 'auto', paddingBottom: '20px' }}
+            <DataTableV2 columns={columns} data={currentData} fullWidth style={{ height: 'auto', paddingBottom: '20px' }}
                 variant={{
                     rowDensity: 'comfortable',
                     rowSeparation: 'zebraStripes',

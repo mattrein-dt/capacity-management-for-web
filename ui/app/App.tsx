@@ -89,7 +89,7 @@ export const App = () => {
               <Page.PanelControlButton />
             </TitleBar.Action>
           </TitleBar>
-          <MetricsDetail coreData={coreData} />
+          <MetricsDetail data={coreData} />
         </Page.DetailView>
       }
       <Sheet

@@ -73,39 +73,10 @@ export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) 
       metric.calculateForecasts(newParsedData.load, trafficPercent)
       newParsedData.metrics.push(metric);
     }
+    newParsedData.loadChange = newParsedData.load.current.average + (newParsedData.load.current.average * (newParsedData.load.current.percentChange / 100)) - newParsedData.load.current.average
     console.log(newParsedData)
     setNewParsedData(newParsedData)
-
-    const d = Object.assign({}, coreData)
-    d.cpuForecastedLow = calculateForecast(coreData.cpuLower, coreData.cpuPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    d.memoryForecastedLow = calculateForecast(coreData.memoryLower, coreData.memoryPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    d.diskReadForecastedLow = calculateForecast(coreData.diskReadLower, coreData.diskReadPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    d.diskWriteForecastedLow = calculateForecast(coreData.diskWriteLower, coreData.diskWritePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    d.diskFreeForecastedLow = calculateForecast(coreData.diskFreeLower, coreData.diskFreePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-
-    d.cpuForecasted = calculateForecast(coreData.cpuMedian, coreData.cpuPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    d.memoryForecasted = calculateForecast(coreData.memoryMedian, coreData.memoryPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    d.diskReadForecasted = calculateForecast(coreData.diskReadMedian, coreData.diskReadPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    d.diskWriteForecasted = calculateForecast(coreData.diskWriteMedian, coreData.diskWritePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    d.diskFreeForecasted = calculateForecast(coreData.diskFreeMedian, coreData.diskFreePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-
-    d.cpuForecastedHigh = calculateForecast(coreData.cpuHigher, coreData.cpuPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    d.memoryForecastedHigh = calculateForecast(coreData.memoryHigher, coreData.memoryPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    d.diskReadForecastedHigh = calculateForecast(coreData.diskReadHigher, coreData.diskReadPercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    d.diskWriteForecastedHigh = calculateForecast(coreData.diskWriteHigher, coreData.diskWritePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-    d.diskFreeForecastedHigh = calculateForecast(coreData.diskFreeHigher, coreData.diskFreePercentChange, coreData.trafficLoadPercentChange, trafficPercent)
-
-    d.cpuHighPercentChange = 100 * (d.cpuForecastedHigh - d.cpuHigher) / d.cpuHigher
-    d.memoryHighPercentChange = 100 * (d.memoryForecastedHigh - d.memoryHigher) / d.memoryHigher
-    d.diskReadHighPercentChange = 100 * (d.diskReadForecastedHigh - d.diskReadHigher) / d.diskReadHigher
-    d.diskWriteHighPercentChange = 100 * (d.diskWriteForecastedHigh - d.diskWriteHigher) / d.diskWriteHigher
-    d.diskFreeHighPercentChange = 100 * (d.diskFreeForecastedHigh - d.diskFreeHigher) / d.diskFreeHigher
-
-
-    d.trafficChange = d.trafficLoadMedian + (d.trafficLoadMedian * (d.trafficLoadPercentChange / 100)) - d.trafficLoadMedian
-
-    setParsedData(d)
-    onChange(d)
+    onChange(newParsedData)
   }, [coreData, trafficPercent])
 
 
@@ -113,17 +84,15 @@ export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) 
 
   return (
     <>
-      {!newParsedData ? <>loading</> :
-        <>
-          <TrafficAnalysis data={newParsedData} timeframe={timeframe} />
-        </>
+      {!newParsedData ?
+        <>loading</> :
+        <TrafficAnalysis data={newParsedData} timeframe={timeframe} />
       }
       <Heading level={2}>Forecast</Heading>
       <Divider></Divider>
-      {!newParsedData ? <>loading</> :
-        <>
-          <Forecasts data={newParsedData}/>
-        </>
+      {!newParsedData ?
+        <>loading</> :
+        <Forecasts data={newParsedData}/>
       }
     </>
   );

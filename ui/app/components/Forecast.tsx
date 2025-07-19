@@ -3,7 +3,6 @@ import { CategoricalBarChart } from '@dynatrace/strato-components-preview/charts
 import { Heading } from '@dynatrace/strato-components/typography';
 
 export const Forecast = ({label, data}) => {
-  console.log(data)
   const hasData = data.current.average && data.current.low && data.current.high;
   const thresholdData = [
     { category: 'Low Traffic Average', value: data.current.low },

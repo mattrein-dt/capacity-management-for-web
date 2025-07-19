@@ -16,12 +16,14 @@ export class Values {
         return Math.max(0, Math.min(100, forecast))
   }
 
-    public generateForecast(load: Metric, trafficPercent: number): Values {
-        return {
+    public generateForecast(load: Metric, trafficPercent: number, high: number): Values {
+        const values = {
             average: this.calculateForecast(this.average, this.percentChange, load.current.percentChange, trafficPercent),
             low: this.calculateForecast(this.low, this.percentChange, load.current.percentChange, trafficPercent),
             high: this.calculateForecast(this.high, this.percentChange, load.current.percentChange, trafficPercent),
         } as Values
+        values.percentChange = 100 * (this.high - high) / high
+        return values
     }
 }
 export class Metric {
@@ -41,7 +43,7 @@ export class Metric {
     }
 
     public calculateForecasts(load: Metric, trafficPercent: number) {
-        this.forecast = this.current.generateForecast(load, trafficPercent)
+        this.forecast = this.current.generateForecast(load, trafficPercent, this.current.high)
     }
 
 }
