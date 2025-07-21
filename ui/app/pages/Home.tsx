@@ -20,12 +20,6 @@ type HomeProps = {
 export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) => {
   const { segments } = useSegments();
   const [parsedData, setParsedData] = useState<any>()
-  const [newParsedData, setNewParsedData] = useState<any>()
-
-  function calculateForecast(median, percentChange, trafficLoadPercentChange, trafficPercent) {
-    const val = median * (1 + trafficPercent * (percentChange / trafficLoadPercentChange) / 100);
-    return Math.max(0, Math.min(100, val))
-  }
 
   const { data, isLoading, error, refetch } = useDql(
     {
@@ -74,8 +68,7 @@ export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) 
       newParsedData.metrics.push(metric);
     }
     newParsedData.loadChange = newParsedData.load.current.average + (newParsedData.load.current.average * (newParsedData.load.current.percentChange / 100)) - newParsedData.load.current.average
-    console.log(newParsedData)
-    setNewParsedData(newParsedData)
+    setParsedData(newParsedData)
     onChange(newParsedData)
   }, [coreData, trafficPercent])
 
@@ -84,15 +77,15 @@ export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) 
 
   return (
     <>
-      {!newParsedData ?
+      {!parsedData ?
         <>loading</> :
-        <TrafficAnalysis data={newParsedData} timeframe={timeframe} />
+        <TrafficAnalysis data={parsedData} timeframe={timeframe} />
       }
       <Heading level={2}>Forecast</Heading>
       <Divider></Divider>
-      {!newParsedData ?
+      {!parsedData ?
         <>loading</> :
-        <Forecasts data={newParsedData}/>
+        <Forecasts data={parsedData}/>
       }
     </>
   );
