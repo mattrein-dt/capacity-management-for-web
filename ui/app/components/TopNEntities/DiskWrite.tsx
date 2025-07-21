@@ -6,7 +6,7 @@ import { useDql } from "@dynatrace-sdk/react-hooks";
 import { useSegments } from "@dynatrace/strato-components-preview/filters";
 
 
-const QUERY = (topN, trafficChangePercent)=> {
+const QUERY = (tenantId, topN, trafficChangePercent)=> {
     return `
         timeseries {
         diskWrite = avg(dt.host.disk.write_time)
@@ -32,7 +32,7 @@ const QUERY = (topN, trafficChangePercent)=> {
         | fieldsAdd diskWrite.AvgHigherThanMedian = arrayAvg(iCollectArray(if(diskWrite[] > diskWrite.Median, diskWrite[], else: null)))
         | fieldsAdd diskWrite.PercentChange = 100 * (diskWrite.AvgHigherThanMedian - diskWrite.AvgLowerThanMedian) / (diskWrite.AvgLowerThanMedian)
         | fieldsAdd ForecastedDiskWrite = diskWrite.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(diskWrite.PercentChange/toDouble(Traffic.PercentChange))/100)
-        | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://guu84124.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Forecasted Disk Write Time\` = ForecastedDiskWrite, diskWrite.AvgHigherThanMedian
+        | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://${tenantId}.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Forecasted Disk Write Time\` = ForecastedDiskWrite, diskWrite.AvgHigherThanMedian
         | fieldsAdd \`Disk Write Difference\` = \`Forecasted Disk Write Time\` - diskWrite.AvgHigherThanMedian
         | fieldsRemove diskWrite.AvgHigherThanMedian
         | sort \`Forecasted Disk Write Time\` desc
@@ -45,7 +45,7 @@ const QUERY = (topN, trafficChangePercent)=> {
 }
 
 
-export const DiskWrite = ({topN, trafficChangePercent}) => {
+export const DiskWrite = ({tenantId, topN, trafficChangePercent}) => {
     const { segments } = useSegments();
 
     type ProcessedData = {hostName: string, value: number, difference: number};
@@ -76,7 +76,7 @@ export const DiskWrite = ({topN, trafficChangePercent}) => {
     );
 
 
-    const {data, isLoading, error} = useDql({query: QUERY(topN, trafficChangePercent), filterSegments: segments});
+    const {data, isLoading, error} = useDql({query: QUERY(tenantId, topN, trafficChangePercent), filterSegments: segments});
 
     const processedData: ProcessedData[] = useMemo(() => {
         if(!data?.records) { return [] }

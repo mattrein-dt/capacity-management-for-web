@@ -6,7 +6,7 @@ import { useDql } from "@dynatrace-sdk/react-hooks";
 import { useSegments } from "@dynatrace/strato-components-preview/filters";
 
 
-const QUERY = (topN, trafficChangePercent)=> {
+const QUERY = (tenantId, topN, trafficChangePercent)=> {
     return `
         timeseries {
         cpuUsage = avg(dt.host.cpu.usage), 
@@ -31,7 +31,7 @@ const QUERY = (topN, trafficChangePercent)=> {
         | fieldsAdd cpuUsage.AvgHigherThanMedian = arrayAvg(iCollectArray(if(cpuUsage[] > cpuUsage.Median, cpuUsage[], else: null)))
         | fieldsAdd cpuUsage.PercentChange = 100 * (cpuUsage.AvgHigherThanMedian - cpuUsage.AvgLowerThanMedian) / (cpuUsage.AvgLowerThanMedian)
         | fieldsAdd ForecastedHighTrafficCPU = cpuUsage.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(cpuUsage.PercentChange/toDouble(Traffic.PercentChange))/100)
-        | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://guu84124.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Forecasted High Traffic CPU\` = arrayMax(array(0, arrayMin(array(ForecastedHighTrafficCPU, 100)))), cpuUsage.AvgHigherThanMedian
+        | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://${tenantId}.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Forecasted High Traffic CPU\` = arrayMax(array(0, arrayMin(array(ForecastedHighTrafficCPU, 100)))), cpuUsage.AvgHigherThanMedian
         | fieldsAdd \`CPU Difference\` = \`Forecasted High Traffic CPU\` - cpuUsage.AvgHigherThanMedian
         | fieldsRemove cpuUsage.AvgHigherThanMedian
         | sort \`Forecasted High Traffic CPU\` desc
@@ -43,7 +43,7 @@ const QUERY = (topN, trafficChangePercent)=> {
 }
 
 
-export const CPU = ({topN, trafficChangePercent}) => {
+export const CPU = ({tenantId, topN, trafficChangePercent}) => {
     const { segments } = useSegments();
     type ProcessedData = {hostName: string, high: number, difference: number};
 
@@ -73,7 +73,7 @@ export const CPU = ({topN, trafficChangePercent}) => {
     );
 
 
-    const {data, isLoading, error} = useDql({query: QUERY(topN, trafficChangePercent), filterSegments: segments});
+    const {data, isLoading, error} = useDql({query: QUERY(tenantId, topN, trafficChangePercent), filterSegments: segments});
 
     const processedData: ProcessedData[] = useMemo(() => {
         if(!data?.records) { return [] }

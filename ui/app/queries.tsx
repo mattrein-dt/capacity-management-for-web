@@ -1,4 +1,9 @@
 /* eslint-disable no-secrets/no-secrets */
+
+export const TENANT_QUERY = `fetch dt.entity.environment
+| fields dt.system.environment
+| fields tenantId = dt.system.environment`
+
 export const HOSTS_QUERY = `fetch dt.entity.host
 | fields entity.name
 | filterOut isNull(entity.name)

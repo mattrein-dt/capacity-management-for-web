@@ -6,7 +6,7 @@ import { useDql } from "@dynatrace-sdk/react-hooks";
 import { useSegments } from "@dynatrace/strato-components-preview/filters";
 
 
-const QUERY = (topN, trafficChangePercent)=> {
+const QUERY = (tenantId, topN, trafficChangePercent)=> {
     return `
         timeseries {
         memoryUsage = avg(dt.host.memory.usage), 
@@ -31,7 +31,7 @@ const QUERY = (topN, trafficChangePercent)=> {
         | fieldsAdd memoryUsage.AvgHigherThanMedian = arrayAvg(iCollectArray(if(memoryUsage[] > memoryUsage.Median, memoryUsage[], else: null)))
         | fieldsAdd memoryUsage.PercentChange = 100 * (memoryUsage.AvgHigherThanMedian - memoryUsage.AvgLowerThanMedian) / (memoryUsage.AvgLowerThanMedian)
         | fieldsAdd ForecastedHighTrafficMem = memoryUsage.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(memoryUsage.PercentChange/toDouble(Traffic.PercentChange))/100)
-        | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://guu84124.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Forecasted High Traffic Memory\` = arrayMax(array(0, arrayMin(array(ForecastedHighTrafficMem, 100)))), memoryUsage.AvgHigherThanMedian
+        | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://${tenantId}.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Forecasted High Traffic Memory\` = arrayMax(array(0, arrayMin(array(ForecastedHighTrafficMem, 100)))), memoryUsage.AvgHigherThanMedian
         | fieldsAdd \`Memory Difference\` = \`Forecasted High Traffic Memory\` - memoryUsage.AvgHigherThanMedian
         | fieldsRemove memoryUsage.AvgHigherThanMedian
         | sort \`Forecasted High Traffic Memory\` desc
@@ -43,7 +43,7 @@ const QUERY = (topN, trafficChangePercent)=> {
 }
 
 
-export const Memory = ({topN, trafficChangePercent}) => {
+export const Memory = ({tenantId, topN, trafficChangePercent}) => {
     const { segments } = useSegments();
 
     type ProcessedData = {hostName: string, value: number, difference: number};
@@ -74,7 +74,7 @@ export const Memory = ({topN, trafficChangePercent}) => {
     );
 
 
-    const {data, isLoading, error} = useDql({query: QUERY(topN, trafficChangePercent), filterSegments: segments});
+    const {data, isLoading, error} = useDql({query: QUERY(tenantId, topN, trafficChangePercent), filterSegments: segments});
 
     const processedData: ProcessedData[] = useMemo(() => {
         if(!data?.records) { return [] }

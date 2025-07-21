@@ -1,5 +1,5 @@
 import { Page, TitleBar } from "@dynatrace/strato-components-preview/layouts";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Header } from "./components/Header";
 import { Home } from "./pages/Home";
@@ -13,6 +13,8 @@ import { Sheet } from "@dynatrace/strato-components-preview/overlays";
 import { Button } from "@dynatrace/strato-components/buttons";
 import { TopNEntities } from "./components/TopNEntities/TopNEntities";
 import { SegmentTimelineFilter } from "./components/SegmentTimeframeSelector";
+import { useDql } from "@dynatrace-sdk/react-hooks";
+import { TENANT_QUERY } from "./queries";
 
 const today = new Date();
 today.setUTCHours(23, 0, 0, 0);
@@ -35,10 +37,16 @@ export const App = () => {
   const [trafficPercent, setTracfficPercent] = useState(100);
   const [selectedHosts, setSelectedHosts] = useState([]);
   const [timeframe, setTimeframe] = useState<TimeframeV2>(TIMEFRAME);
-
   const [coreData, setCoreData] = useState()
-
   const [sheetOpen, setSheetOpen] = useState(false);
+
+  const { data: tenantData } = useDql({query: TENANT_QUERY})
+
+  const tenantId = useMemo(()=> {
+    if(!tenantData?.records) { return}
+    console.log(tenantData?.records[0].tenantId)
+    return tenantData?.records[0].tenantId;
+  }, [tenantData])
 
   const handleFilterChange = (newValue) => {
     setSelectedHosts(newValue)
@@ -102,7 +110,7 @@ export const App = () => {
           </Button>
         }
       >
-        <TopNEntities trafficChangePercent={trafficPercent} />
+        <TopNEntities tenantId={tenantId} trafficChangePercent={trafficPercent} />
       </Sheet>
     </Page>
   );
