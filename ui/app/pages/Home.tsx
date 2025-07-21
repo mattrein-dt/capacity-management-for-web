@@ -68,6 +68,7 @@ export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) 
       newParsedData.metrics.push(metric);
     }
     newParsedData.loadChange = newParsedData.load.current.average + (newParsedData.load.current.average * (newParsedData.load.current.percentChange / 100)) - newParsedData.load.current.average
+    newParsedData.percentChange = trafficPercent;
     setParsedData(newParsedData)
     onChange(newParsedData)
   }, [coreData, trafficPercent])

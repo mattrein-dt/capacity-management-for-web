@@ -22,7 +22,7 @@ export class Values {
             low: this.calculateForecast(this.low, this.percentChange, load.current.percentChange, trafficPercent),
             high: this.calculateForecast(this.high, this.percentChange, load.current.percentChange, trafficPercent),
         } as Values
-        values.percentChange = 100 * (values.high - values.low) / values.high
+        values.percentChange = 100 * (values.high - this.high) / this.high
         return values
     }
 }

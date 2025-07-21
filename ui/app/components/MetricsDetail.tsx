@@ -65,8 +65,7 @@ export const MetricsDetail = ({ data }: any) => {
     const trafficData = [
         {
             average: data.load.current.average,
-            changeAmount: data.loadChange,
-            changePercent: data.load.current.percentChange
+            changePercent: data.percentChange
         },
     ]
 
@@ -76,12 +75,6 @@ export const MetricsDetail = ({ data }: any) => {
                 header: 'Traffic Average',
                 accessor: 'average',
                 id: 'average',
-                width: '1fr',
-            },
-            {
-                header: 'Traffic Change',
-                accessor: 'changeAmount',
-                id: 'changeAmount',
                 width: '1fr',
             },
             {
