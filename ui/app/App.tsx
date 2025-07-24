@@ -15,6 +15,7 @@ import { TopNEntities } from "./components/TopNEntities/TopNEntities";
 import { SegmentTimelineFilter } from "./components/SegmentTimeframeSelector";
 import { useDql } from "@dynatrace-sdk/react-hooks";
 import { TENANT_QUERY } from "./queries";
+import { FullPageMessage } from "./components/FullPageMEssage";
 
 const today = new Date();
 today.setUTCHours(23, 0, 0, 0);
@@ -44,7 +45,6 @@ export const App = () => {
 
   const tenantId = useMemo(()=> {
     if(!tenantData?.records) { return}
-    console.log(tenantData?.records[0].tenantId)
     return tenantData?.records[0].tenantId;
   }, [tenantData])
 
@@ -72,7 +72,7 @@ export const App = () => {
         {
           !selectedHosts.length
             ?
-            <>select hosts</>
+            <FullPageMessage message="Select host(s)."/>
             :
             <>
               <TitleBar>

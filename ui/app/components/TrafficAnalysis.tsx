@@ -11,19 +11,14 @@ import { useSegments } from "@dynatrace/strato-components-preview/filters";
 const PERCENT_FORMATTER = { input: units.percentage.percent, output: units.percentage.percent, minimumFractionDigits: 2, maximumFractionDigits: 2, };
 const TIME_FORMATTER = { input: units.time.millisecond, output: units.time.millisecond, minimumFractionDigits: 2, maximumFractionDigits: 2, };
 
-export const TrafficAnalysis = ({ data, timeframe }: any) => {
+export const TrafficAnalysis = ({ data, totalTrafficData, totalTrafficIsLoading }: any) => {
   const { segments } = useSegments();
 
-  const { data: totalTrafficData, isLoading: totalTrafficIsLoading, error: totalTrafficError } = useDql({
-      query: TOTAL_TRAFFIC_QUERY,
-      defaultTimeframeStart: timeframe.from.absoluteDate,
-      defaultTimeframeEnd: timeframe.to.absoluteDate,
-      timezone: 'America/Chicago',
-      filterSegments: segments || [] })
+
 
   return (
     <Flex flexDirection="row" justifyContent="space-between" padding={24}>
-      <TotalTraffic data={totalTrafficData} isLoading={totalTrafficIsLoading} />
+      <TotalTraffic data={totalTrafficData} isLoading={totalTrafficData.isLoading} />
       {
         data.metrics.map((metric) => {
           const formatter = metric.type == 'percent' ? PERCENT_FORMATTER : TIME_FORMATTER;
