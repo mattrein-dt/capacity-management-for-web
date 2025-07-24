@@ -4,7 +4,11 @@ import React, { useMemo } from "react";
 import { DataTableV2, DataTableV2ColumnDef } from "@dynatrace/strato-components-preview/tables";
 import { useDql } from "@dynatrace-sdk/react-hooks";
 import { useSegments } from "@dynatrace/strato-components-preview/filters";
+import { units } from "@dynatrace-sdk/units";
 
+
+const PERCENT_FORMATTER = { input: units.percentage.percent, output: units.percentage.percent, minimumFractionDigits: 2, maximumFractionDigits: 2, };
+const TIME_FORMATTER = { input: units.time.millisecond, output: units.time.millisecond, minimumFractionDigits: 2, maximumFractionDigits: 2, };
 
 const QUERY = (tenantId, topN, trafficChangePercent)=> {
     return `
@@ -62,12 +66,14 @@ export const Memory = ({tenantId, topN, trafficChangePercent}) => {
                 accessor: 'value',
                 id: 'value',
                 width: '1fr',
+                formatter: PERCENT_FORMATTER
             },
             {
                 header: 'Memory Difference',
                 accessor: 'difference',
                 id: 'difference',
                 width: '1fr',
+                formatter: PERCENT_FORMATTER
             }
         ],
         []

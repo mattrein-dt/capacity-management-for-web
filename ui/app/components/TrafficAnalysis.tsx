@@ -8,6 +8,7 @@ import { GaugeChart } from "@dynatrace/strato-components-preview/charts";
 import { units } from '@dynatrace-sdk/units';
 import { useSegments } from "@dynatrace/strato-components-preview/filters";
 
+
 const PERCENT_FORMATTER = { input: units.percentage.percent, output: units.percentage.percent, minimumFractionDigits: 2, maximumFractionDigits: 2, };
 const TIME_FORMATTER = { input: units.time.millisecond, output: units.time.millisecond, minimumFractionDigits: 2, maximumFractionDigits: 2, };
 

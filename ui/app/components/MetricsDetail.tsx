@@ -2,7 +2,29 @@ import React, { useMemo } from "react";
 
 import { Heading } from "@dynatrace/strato-components/typography";
 import { DataTableV2, DataTableV2ColumnDef } from "@dynatrace/strato-components-preview/tables";
+import { units } from "@dynatrace-sdk/units";
 
+
+const PERCENT_FORMATTER = { input: units.percentage.percent, output: units.percentage.percent, minimumFractionDigits: 2, maximumFractionDigits: 2, };
+const TIME_FORMATTER = { input: units.time.millisecond, output: units.time.millisecond, minimumFractionDigits: 2, maximumFractionDigits: 2, };
+
+
+function formatNumber(num) {
+  if (typeof num !== 'number') return 'Invalid input';
+
+  // Limit to 3 digits before decimal and 2 digits after
+  const formatted = num.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    useGrouping: false
+  });
+
+  // Truncate if more than 3 digits before decimal
+  const [intPart, decPart] = formatted.split('.');
+  const trimmedInt = intPart.length > 3 ? intPart.slice(-3) : intPart;
+
+  return `${trimmedInt}.${decPart}`;
+}
 
 
 export const MetricsDetail = ({ data }: any) => {
@@ -10,19 +32,19 @@ export const MetricsDetail = ({ data }: any) => {
     const currentData = [
         {
             metric: data.load.name,
-            low: data.load.current.low,
-            average: data.load.current.average,
-            high: data.load.current.high,
-            change: data.load.current.percentChange
+            low: formatNumber(data.load.current.low * 100),
+            average: formatNumber(data.load.current.average * 100),
+            high: formatNumber(data.load.current.high * 100),
+            change: formatNumber(data.load.current.percentChange)
         },
     ]
     for(let i = 0; i < data.metrics.length; i++) {
         currentData.push({
             metric: data.metrics[i].name,
-            low: data.metrics[i].current.low,
-            average: data.metrics[i].current.average,
-            high: data.metrics[i].current.high,
-            change: data.metrics[i].current.percentChange
+            low: formatNumber(data.metrics[i].current.low),
+            average: formatNumber(data.metrics[i].current.average),
+            high: formatNumber(data.metrics[i].current.high),
+            change: formatNumber(data.metrics[i].current.percentChange)
         })
     }
 
@@ -64,8 +86,8 @@ export const MetricsDetail = ({ data }: any) => {
 
     const trafficData = [
         {
-            average: data.load.current.average,
-            changePercent: data.percentChange
+            average: formatNumber(data.load.current.average),
+            changePercent: formatNumber(data.percentChange)
         },
     ]
 
@@ -91,10 +113,10 @@ export const MetricsDetail = ({ data }: any) => {
     for(let i = 0; i < data.metrics.length; i++) {
         forecastData.push({
             metric: data.metrics[i].name,
-            low: data.metrics[i].forecast.low,
-            average: data.metrics[i].forecast.average,
-            high: data.metrics[i].forecast.high,
-            change: data.metrics[i].forecast.percentChange
+            low: formatNumber(data.metrics[i].forecast.low),
+            average: formatNumber(data.metrics[i].forecast.average),
+            high: formatNumber(data.metrics[i].forecast.high),
+            change: formatNumber(data.metrics[i].forecast.percentChange)
         })
     }
 
