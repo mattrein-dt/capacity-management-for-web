@@ -195,7 +195,7 @@ export const TotalTraffic = ({ data, isLoading }: any) => {
       >
         <SingleValue
           data={0.0}
-          label={'Total Traffic'}
+          label={'Traffic'}
           formatter={formatter}
           color={Colors.Text.Primary.Default}
           alignment={'center'}
@@ -233,7 +233,7 @@ export const TotalTraffic = ({ data, isLoading }: any) => {
     >
       <SingleValue
         data={data.records[0]['value.A']}
-        label={'Total Traffic'}
+        label={'Traffic'}
         formatter={formatter}
         color={Colors.Text.Primary.Default}
         alignment={'center'}
@@ -246,14 +246,14 @@ export const TotalTraffic = ({ data, isLoading }: any) => {
           showTicks={false}
           gapPolicy={'gap'}
         />
-        <SingleValue.Trend
+        {/* <SingleValue.Trend
           direction={'upward'}
           showIcon={true}
           value={60.27}
           inverseTrend={'color'}
           colorsOverride={trendColorsOverride}
           formatter={percentFormatter}
-        />
+        /> */}
       </SingleValue>
     </div>
   );

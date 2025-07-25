@@ -10,7 +10,18 @@ export const HOSTS_QUERY = `fetch dt.entity.host
 | sort entity.name asc
 | summarize distinctHostNames = collectDistinct(entity.name)`
 
-export const TOTAL_TRAFFIC_QUERY = `timeseries { avg(dt.host.cpu.load), value.A = avg(dt.host.cpu.load, scalar: true) }`
+export const TOTAL_TRAFFIC_QUERY = (hosts) => {
+   return `timeseries {avg(dt.host.cpu.load),
+value.A = avg(dt.host.cpu.load, scalar: true),
+    filter:{
+      dt.entity.host in [
+        fetch dt.entity.host
+        | filter matchesValue(entity.name, {${hosts.map(host => `"${host}"`).join(", ")}})
+        | fields id
+      ]
+    }
+}`
+}
 
 export const DATA_QUERY = (hosts) => {
   return `timeseries {

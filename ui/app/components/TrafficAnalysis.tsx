@@ -19,7 +19,7 @@ export const TrafficAnalysis = ({ data, totalTrafficData, totalTrafficIsLoading 
 
   return (
     <Flex flexDirection="row" justifyContent="space-between" padding={24}>
-      <TotalTraffic data={totalTrafficData} isLoading={totalTrafficData.isLoading} />
+      <TotalTraffic data={totalTrafficData} isLoading={totalTrafficIsLoading} />
       {
         data.metrics.map((metric) => {
           const formatter = metric.type == 'percent' ? PERCENT_FORMATTER : TIME_FORMATTER;

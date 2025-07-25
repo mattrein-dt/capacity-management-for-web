@@ -34,7 +34,7 @@ export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) 
   )
 
   const { data: totalTrafficData, isLoading: totalTrafficIsLoading, error: totalTrafficError } = useDql({
-    query: TOTAL_TRAFFIC_QUERY,
+    query: TOTAL_TRAFFIC_QUERY(hosts),
     defaultTimeframeStart: timeframe.from.absoluteDate,
     defaultTimeframeEnd: timeframe.to.absoluteDate,
     timezone: 'America/Chicago',
@@ -49,9 +49,9 @@ export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) 
 
   useEffect(() => {
     if (!totalTrafficData?.records) { return }
-    const load = totalTrafficData.records[0]['value.A']
-    console.log(load)
-    if (load == 0) {
+    console.log(totalTrafficData?.records)
+
+    if (totalTrafficData.records.length == 0) {
       setNoLoad(true)
     }
   }, [totalTrafficData])
