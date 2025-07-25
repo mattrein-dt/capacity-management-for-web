@@ -3,11 +3,11 @@ import React, { useMemo } from "react";
 import { Heading } from "@dynatrace/strato-components/typography";
 import { DataTableV2, DataTableV2ColumnDef } from "@dynatrace/strato-components-preview/tables";
 import { units } from "@dynatrace-sdk/units";
+import Colors from "@dynatrace/strato-design-tokens/colors";
 
 
 const PERCENT_FORMATTER = { input: units.percentage.percent, output: units.percentage.percent, minimumFractionDigits: 2, maximumFractionDigits: 2, };
 const TIME_FORMATTER = { input: units.time.millisecond, output: units.time.millisecond, minimumFractionDigits: 2, maximumFractionDigits: 2, };
-
 
 function formatNumber(num) {
   if (typeof num !== 'number') return 'Invalid input';
@@ -32,20 +32,63 @@ export const MetricsDetail = ({ data }: any) => {
     const currentData = [
         {
             metric: data.load.name,
-            low: formatNumber(data.load.current.low * 100),
-            average: formatNumber(data.load.current.average * 100),
-            high: formatNumber(data.load.current.high * 100),
-            change: formatNumber(data.load.current.percentChange)
+            lowFormatted: formatNumber(data.load.current.low * 100),
+            low: data.load.current.low * 100,
+            averageFormatted: formatNumber(data.load.current.average * 100),
+            average: data.load.current.average * 100,
+            highFormatted: formatNumber(data.load.current.high * 100),
+            high: data.load.current.high * 100,
+            changeFormatted: formatNumber(data.load.current.percentChange),
+            change: data.load.current.percentChange
         },
     ]
     for(let i = 0; i < data.metrics.length; i++) {
         currentData.push({
             metric: data.metrics[i].name,
-            low: formatNumber(data.metrics[i].current.low),
-            average: formatNumber(data.metrics[i].current.average),
-            high: formatNumber(data.metrics[i].current.high),
-            change: formatNumber(data.metrics[i].current.percentChange)
+            lowFormatted: formatNumber(data.metrics[i].current.low),
+            low: data.metrics[i].current.low,
+            averageFormatted: formatNumber(data.metrics[i].current.average),
+            average: data.metrics[i].current.average,
+            highFormatted: formatNumber(data.metrics[i].current.high),
+            high: data.metrics[i].current.high,
+            changeFormatted: formatNumber(data.metrics[i].current.percentChange),
+            change: data.metrics[i].current.percentChange
         })
+    }
+
+    const thresholds8090 = (accessor) => {
+        return [
+                    {
+                        rules: [
+                            {
+                                accessor: accessor,
+                                value: 80,
+                                comparator: 'less-than-or-equal-to',
+                            },
+                        ],
+                        color: "#006e37ff"
+                    },
+{
+                        rules: [
+                            {
+                                accessor: accessor,
+                                value: 80,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        color: "#d5b01cff"
+                    },
+{
+                        rules: [
+                            {
+                                accessor: accessor,
+                                value:90,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        color: "#F8312F"
+                    },
+                ]
     }
 
     const columns = useMemo<DataTableV2ColumnDef<(typeof currentData)[number]>[]>(
@@ -58,27 +101,63 @@ export const MetricsDetail = ({ data }: any) => {
             },
             {
                 header: 'Low',
-                accessor: 'low',
+                accessor: 'lowFormatted',
                 id: 'low',
                 width: '1fr',
+                thresholds: thresholds8090('low')
             },
             {
                 header: 'Avg.',
-                accessor: 'average',
+                accessor: 'averageFormatted',
                 id: 'average',
                 width: '1fr',
+                thresholds: thresholds8090('average')
             },
             {
                 header: 'High',
-                accessor: 'high',
+                accessor: 'highFormatted',
                 id: 'high',
                 width: '1fr',
+                thresholds: thresholds8090('high')
+
             },
             {
                 header: 'Change',
-                accessor: 'change',
+                accessor: 'changeFormatted',
                 id: 'change',
                 width: '1fr',
+                thresholds: [
+                    {
+                        rules: [
+                            {
+                                accessor: 'change',
+                                value: 0,
+                                comparator: 'less-than-or-equal-to',
+                            },
+                        ],
+                        color: "#006e37ff"
+                    },
+{
+                        rules: [
+                            {
+                                accessor: 'change',
+                                value: 0,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        color: "#d5b01cff"
+                    },
+{
+                        rules: [
+                            {
+                                accessor: 'change',
+                                value: 5,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        color: "#F8312F"
+                    },
+                ]
             },
         ],
         []
@@ -113,10 +192,14 @@ export const MetricsDetail = ({ data }: any) => {
     for(let i = 0; i < data.metrics.length; i++) {
         forecastData.push({
             metric: data.metrics[i].name,
-            low: formatNumber(data.metrics[i].forecast.low),
-            average: formatNumber(data.metrics[i].forecast.average),
-            high: formatNumber(data.metrics[i].forecast.high),
-            change: formatNumber(data.metrics[i].forecast.percentChange)
+            lowFormatted: formatNumber(data.metrics[i].forecast.low),
+            low: data.metrics[i].forecast.low,
+            averageFormatted: formatNumber(data.metrics[i].forecast.average),
+            average: data.metrics[i].forecast.average,
+            highFormatted: formatNumber(data.metrics[i].forecast.high),
+            high: data.metrics[i].forecast.high,
+            changeFormatted: formatNumber(data.metrics[i].forecast.percentChange),
+            change: data.metrics[i].forecast.percentChange,
         })
     }
 

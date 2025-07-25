@@ -11,7 +11,7 @@ const PERCENT_FORMATTER = { input: units.percentage.percent, output: units.perce
 const TIME_FORMATTER = { input: units.time.millisecond, output: units.time.millisecond, minimumFractionDigits: 2, maximumFractionDigits: 2, };
 
 
-const QUERY = (tenantId, topN, trafficChangePercent)=> {
+const QUERY = (tenantId, topN, trafficChangePercent) => {
     return `
         timeseries {
         cpuUsage = avg(dt.host.cpu.usage), 
@@ -43,14 +43,14 @@ const QUERY = (tenantId, topN, trafficChangePercent)=> {
         | limit toLong(${topN})
 
         
-        | fields hostName = \`Host Name\`, high = \`Forecasted High Traffic CPU\`, difference = \`CPU Difference\`
+        | fields hostName = \`Host Name\`, value = toDouble(\`Forecasted High Traffic CPU\`), difference = toDouble(\`CPU Difference\`)
         `;
 }
 
 
-export const CPU = ({tenantId, topN, trafficChangePercent}) => {
+export const CPU = ({ tenantId, topN, trafficChangePercent }) => {
     const { segments } = useSegments();
-    type ProcessedData = {hostName: string, high: number, difference: number};
+    type ProcessedData = { hostName: string, high: number, difference: number };
 
     const columns = useMemo<DataTableV2ColumnDef<ProcessedData>[]>(
         () => [
@@ -63,32 +63,98 @@ export const CPU = ({tenantId, topN, trafficChangePercent}) => {
             },
             {
                 header: 'Forecasted High Traffic CPU',
-                accessor: 'high',
-                id: 'high',
+                accessor: 'value',
+                id: 'value',
                 width: '1fr',
-                formatter: PERCENT_FORMATTER
+                formatter: PERCENT_FORMATTER,
+                thresholds: [
+                    {
+                        rules: [
+                            {
+                                accessor: 'value',
+                                value: 0,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        backgroundColor: "#00D26A"
+                    },
+                    {
+                        rules: [
+                            {
+                                accessor: 'value',
+                                value: 80,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        backgroundColor: "#FCD53F"
+                    },
+                    {
+                        rules: [
+                            {
+                                accessor: 'value',
+                                value: 90,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        color: "#f0f0f5ff",
+                        backgroundColor: "#F8312F"
+                    },
+                ]
             },
             {
                 header: 'CPU Difference',
                 accessor: 'difference',
                 id: 'difference',
                 width: '1fr',
-                formatter: PERCENT_FORMATTER
+                formatter: PERCENT_FORMATTER,
+                                thresholds: [
+                    {
+                        rules: [
+                            {
+                                accessor: 'difference',
+                                value: 0,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        backgroundColor: "#00D26A"
+                    },
+                    {
+                        rules: [
+                            {
+                                accessor: 'difference',
+                                value: 5,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        backgroundColor: "#FCD53F"
+                    },
+                    {
+                        rules: [
+                            {
+                                accessor: 'difference',
+                                value: 10,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        color: "#f0f0f5ff",
+                        backgroundColor: "#F8312F"
+                    },
+                ]
             }
         ],
         []
     );
 
 
-    const {data, isLoading, error} = useDql({query: QUERY(tenantId, topN, trafficChangePercent), filterSegments: segments});
+    const { data, isLoading, error } = useDql({ query: QUERY(tenantId, topN, trafficChangePercent), filterSegments: segments });
 
     const processedData: ProcessedData[] = useMemo(() => {
-        if(!data?.records) { return [] }
+        if (!data?.records) { return [] }
         return data.records as ProcessedData[]
     }, [data])
 
     return (
-        <DataTableV2 columns={columns} data={processedData} loading={isLoading} fullWidth style={{maxHeight: '15vh'}}></DataTableV2>
+        <DataTableV2 columns={columns} data={processedData} loading={isLoading} fullWidth style={{ maxHeight: '15vh' }}></DataTableV2>
     )
 }
 

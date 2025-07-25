@@ -44,7 +44,7 @@ const QUERY = (tenantId, topN, trafficChangePercent)=> {
         | limit toLong(${topN})
 
         
-        | fields hostName = \`Host Name\`, value = \`Forecasted High Traffic Disk\`, difference = \`Disk Difference\`
+        | fields hostName = \`Host Name\`, value = toDouble(\`Forecasted High Traffic Disk\`), difference = toDouble(\`Disk Difference\`)
         `;
 }
 
@@ -68,14 +68,80 @@ export const DiskFree = ({tenantId, topN, trafficChangePercent}) => {
                 accessor: 'value',
                 id: 'value',
                 width: '1fr',
-                formatter: PERCENT_FORMATTER
+                formatter: PERCENT_FORMATTER,
+                thresholds: [
+                    {
+                        rules: [
+                            {
+                                accessor: 'value',
+                                value: 0,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        backgroundColor: "#00D26A"
+                    },
+{
+                        rules: [
+                            {
+                                accessor: 'value',
+                                value: 80,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        backgroundColor: "#FCD53F"
+                    },
+{
+                        rules: [
+                            {
+                                accessor: 'value',
+                                value: 90,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        color: "#f0f0f5ff",
+                        backgroundColor: "#F8312F"
+                    },
+                ]
             },
             {
                 header: 'Free Disk Difference',
                 accessor: 'difference',
                 id: 'difference',
                 width: '1fr',
-                formatter: PERCENT_FORMATTER
+                formatter: PERCENT_FORMATTER,
+                thresholds: [
+                    {
+                        rules: [
+                            {
+                                accessor: 'difference',
+                                value: 0,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        backgroundColor: "#00D26A"
+                    },
+                    {
+                        rules: [
+                            {
+                                accessor: 'difference',
+                                value: 5,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        backgroundColor: "#FCD53F"
+                    },
+                    {
+                        rules: [
+                            {
+                                accessor: 'difference',
+                                value: 10,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        color: "#f0f0f5ff",
+                        backgroundColor: "#F8312F"
+                    },
+                ]
             }
         ],
         []

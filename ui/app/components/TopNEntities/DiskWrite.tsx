@@ -44,7 +44,7 @@ const QUERY = (tenantId, topN, trafficChangePercent)=> {
         | limit toLong(${topN})
 
         
-        | fields hostName = \`Host Name\`, value = \`Forecasted Disk Write Time\`, difference = \`Disk Write Difference\`
+        | fields hostName = \`Host Name\`, value = toDouble(\`Forecasted Disk Write Time\`), difference = toDouble(\`Disk Write Difference\`)
         `;
 }
 
@@ -68,14 +68,80 @@ export const DiskWrite = ({tenantId, topN, trafficChangePercent}) => {
                 accessor: 'value',
                 id: 'value',
                 width: '1fr',
-                formatter: TIME_FORMATTER
+                formatter: TIME_FORMATTER,
+                thresholds: [
+                    {
+                        rules: [
+                            {
+                                accessor: 'value',
+                                value: 1,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        backgroundColor: "#00D26A"
+                    },
+{
+                        rules: [
+                            {
+                                accessor: 'value',
+                                value: 1,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        backgroundColor: "#FCD53F"
+                    },
+{
+                        rules: [
+                            {
+                                accessor: 'value',
+                                value: 1.5,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        color: "#f0f0f5ff",
+                        backgroundColor: "#F8312F"
+                    },
+                ]
             },
             {
                 header: 'Disk Write Difference',
                 accessor: 'difference',
                 id: 'difference',
                 width: '1fr',
-                formatter: TIME_FORMATTER
+                formatter: TIME_FORMATTER,
+                thresholds: [
+                    {
+                        rules: [
+                            {
+                                accessor: 'difference',
+                                value: 0,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        backgroundColor: "#00D26A"
+                    },
+                    {
+                        rules: [
+                            {
+                                accessor: 'difference',
+                                value: 0.5,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        backgroundColor: "#FCD53F"
+                    },
+                    {
+                        rules: [
+                            {
+                                accessor: 'difference',
+                                value: 1,
+                                comparator: 'greater-than-or-equal-to',
+                            },
+                        ],
+                        color: "#f0f0f5ff",
+                        backgroundColor: "#F8312F"
+                    },
+                ]
             }
         ],
         []
