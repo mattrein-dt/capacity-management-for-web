@@ -62,7 +62,7 @@ export const CPU = ({tenantId, topN, trafficChangePercent}) => {
                 columnType: 'markdown'
             },
             {
-                header: 'Forecasted High Traffic Memory',
+                header: 'Forecasted High Traffic CPU',
                 accessor: 'high',
                 id: 'high',
                 width: '1fr',

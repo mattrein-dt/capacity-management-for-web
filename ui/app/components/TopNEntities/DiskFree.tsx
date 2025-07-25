@@ -64,14 +64,14 @@ export const DiskFree = ({tenantId, topN, trafficChangePercent}) => {
                 columnType: 'markdown'
             },
             {
-                header: 'Forecasted High Traffic Disk',
+                header: 'Forecasted High Traffic Free Disk',
                 accessor: 'value',
                 id: 'value',
                 width: '1fr',
                 formatter: PERCENT_FORMATTER
             },
             {
-                header: 'Disk Difference',
+                header: 'Free Disk Difference',
                 accessor: 'difference',
                 id: 'difference',
                 width: '1fr',
