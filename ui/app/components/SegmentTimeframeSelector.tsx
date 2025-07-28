@@ -1,3 +1,4 @@
+/* eslint-disable no-secrets/no-secrets */
 import React, { useState } from "react";
 
 import { useCurrentTheme } from "@dynatrace/strato-components/core";
@@ -56,7 +57,7 @@ export const SegmentTimelineFilter = ({timeframe, onTimeframeChange}) => {
             <SegmentSelector/>
             <InputGroup style={{alignItems: 'start'}}>
                 <TimeframeSelector value={timeframe} onChange={onTimeframeChange}/>
-                <SelectV2
+                {/* <SelectV2
                     value={refreshInterval} onChange={setRefreshInterval} 
                     name="refreshInterval"
                     id="refreshInterval"
@@ -80,10 +81,10 @@ export const SegmentTimelineFilter = ({timeframe, onTimeframeChange}) => {
                             </SelectV2.Option>
                         ))}
                     </SelectV2.Content>
-                </SelectV2>
-                <Button variant="emphasized"><RefreshIcon /></Button>
+                </SelectV2> */}
+                {/* <Button variant="emphasized"><RefreshIcon /></Button> */}
             </InputGroup>
-            <Button><SettingIcon /></Button>
+            {/* <Button><SettingIcon /></Button> */}
 
         </Flex>
     );
