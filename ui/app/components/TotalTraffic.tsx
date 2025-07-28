@@ -182,46 +182,45 @@ const trendColorsOverride: TrendIndicatorColors = {
   downward: Colors.Text.Warning.Default,
 };
 
-export const TotalTraffic = ({ data, isLoading }: any) => {
+export const TotalTraffic = ({ data, queryResult }: any) => {
 
-  if (!data?.records) {
-    return (
-      <div
-        style={{
-          outlineOffset: '1px',
-          width: '300px',
-          height: '200px',
-        }}
-      >
-        <SingleValue
-          data={0.0}
-          label={'Traffic'}
-          formatter={formatter}
-          color={Colors.Text.Primary.Default}
-          alignment={'center'}
-          loading
-        >
-          <SingleValue.Sparkline
-            data={cpuUsageWithGaps  }
-            color={Colors.Charts.Categorical.Color07.Default}
-            variant="area"
-            showTicks={false}
-            gapPolicy={'gap'}
-          />
-          <SingleValue.Trend
-            direction={'upward'}
-            showIcon={true}
-            value={60.27}
-            inverseTrend={'color'}
-            colorsOverride={trendColorsOverride}
-            formatter={percentFormatter}
-          />
-        </SingleValue>
-      </div>
-    )
-  }
-
-  const timeseriesData = convertToTimeseries(data.records, data.types);
+  // if (!data?.records) {
+  //   return (
+  //     <div
+  //       style={{
+  //         outlineOffset: '1px',
+  //         width: '300px',
+  //         height: '200px',
+  //       }}
+  //     >
+  //       <SingleValue
+  //         data={0.0}
+  //         label={'Traffic'}
+  //         formatter={formatter}
+  //         color={Colors.Text.Primary.Default}
+  //         alignment={'center'}
+  //         loading
+  //       >
+  //         <SingleValue.Sparkline
+  //           data={cpuUsageWithGaps  }
+  //           color={Colors.Charts.Categorical.Color07.Default}
+  //           variant="area"
+  //           showTicks={false}
+  //           gapPolicy={'gap'}
+  //         />
+  //         <SingleValue.Trend
+  //           direction={'upward'}
+  //           showIcon={true}
+  //           value={60.27}
+  //           inverseTrend={'color'}
+  //           colorsOverride={trendColorsOverride}
+  //           formatter={percentFormatter}
+  //         />
+  //       </SingleValue>
+  //     </div>
+  //   )
+  // }
+  const timeseriesData = convertToTimeseries(queryResult.records, queryResult.types);
 
   return (
     <div
@@ -232,7 +231,7 @@ export const TotalTraffic = ({ data, isLoading }: any) => {
       }}
     >
       <SingleValue
-        data={data.records[0]['value.A']}
+        data={data.singleValue}
         label={'Traffic'}
         formatter={formatter}
         color={Colors.Text.Primary.Default}

@@ -2,24 +2,18 @@ import React from "react";
 
 import { Flex } from "@dynatrace/strato-components/layouts";
 import { TotalTraffic } from "./TotalTraffic";
-import { useDql } from "@dynatrace-sdk/react-hooks";
-import { TOTAL_TRAFFIC_QUERY } from "../queries";
 import { GaugeChart } from "@dynatrace/strato-components-preview/charts";
 import { units } from '@dynatrace-sdk/units';
-import { useSegments } from "@dynatrace/strato-components-preview/filters";
 
 
 const PERCENT_FORMATTER = { input: units.percentage.percent, output: units.percentage.percent, minimumFractionDigits: 2, maximumFractionDigits: 2, };
 const TIME_FORMATTER = { input: units.time.millisecond, output: units.time.millisecond, minimumFractionDigits: 2, maximumFractionDigits: 2, };
 
-export const TrafficAnalysis = ({ data, totalTrafficData, totalTrafficIsLoading }: any) => {
-  const { segments } = useSegments();
-
-
+export const TrafficAnalysis = ({ data, queryResult }: any) => {
 
   return (
     <Flex flexDirection="row" justifyContent="space-between" padding={24}>
-      <TotalTraffic data={totalTrafficData} isLoading={totalTrafficIsLoading} />
+      <TotalTraffic data={data} queryResult={queryResult}/>
       {
         data.metrics.map((metric) => {
           const formatter = metric.type == 'percent' ? PERCENT_FORMATTER : TIME_FORMATTER;

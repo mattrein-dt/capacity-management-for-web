@@ -15,7 +15,7 @@ import { TopNEntities } from "./components/TopNEntities/TopNEntities";
 import { SegmentTimelineFilter } from "./components/SegmentTimeframeSelector";
 import { useDql } from "@dynatrace-sdk/react-hooks";
 import { TENANT_QUERY } from "./queries";
-import { FullPageMessage } from "./components/FullPageMEssage";
+import { FullPageMessage } from "./components/FullPageMessage";
 
 const today = new Date();
 today.setUTCHours(23, 0, 0, 0);

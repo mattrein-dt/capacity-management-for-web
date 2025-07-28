@@ -10,22 +10,10 @@ export const HOSTS_QUERY = `fetch dt.entity.host
 | sort entity.name asc
 | summarize distinctHostNames = collectDistinct(entity.name)`
 
-export const TOTAL_TRAFFIC_QUERY = (hosts) => {
-   return `timeseries {avg(dt.host.cpu.load),
-value.A = avg(dt.host.cpu.load, scalar: true),
-    filter:{
-      dt.entity.host in [
-        fetch dt.entity.host
-        | filter matchesValue(entity.name, {${hosts.map(host => `"${host}"`).join(", ")}})
-        | fields id
-      ]
-    }
-}`
-}
-
 export const DATA_QUERY = (hosts) => {
   return `timeseries {
   trafficLoad = avg(dt.host.cpu.load),
+  trafficLoad.singleValue = avg(dt.host.cpu.load, scalar: true),
   cpuUsage = avg(dt.host.cpu.usage),
   memoryUsage = avg(dt.host.memory.usage),
   diskRead = avg(dt.host.disk.read_time),
@@ -93,8 +81,11 @@ interval: 5m
   // ForecastedDiskFree = arrayMax(array(0, arrayMin(array(ForecastedDiskFree, 100)))),
 
 // NEW OUTPUT
+  timeframe, interval,
 
   load.name = "Traffic",
+  load.singleValue = trafficLoad.singleValue,
+  load.sparkline = trafficLoad,
   load.average = trafficLoad.Median,
   load.low = trafficLoad.AvgLowerThanMedian,
   load.high = trafficLoad.AvgHigherThanMedian,

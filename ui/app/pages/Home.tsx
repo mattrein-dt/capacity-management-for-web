@@ -5,11 +5,11 @@ import { Heading } from "@dynatrace/strato-components/typography";
 import { TrafficAnalysis } from "../components/TrafficAnalysis";
 import { Forecasts } from "../components/Forecasts";
 import { useDql } from "@dynatrace-sdk/react-hooks";
-import { DATA_QUERY, TOTAL_TRAFFIC_QUERY } from "../queries";
+import { DATA_QUERY } from "../queries";
 import { TimeframeV2 } from "@dynatrace/strato-components-preview/core";
 import { useSegments } from "@dynatrace/strato-components-preview/filters";
 import { Metric, Values } from "../models/metric";
-import { FullPageMessage } from "../components/FullPageMEssage";
+import { FullPageMessage } from "../components/FullPageMessage";
 
 type HomeProps = {
   timeframe: TimeframeV2,
@@ -33,28 +33,11 @@ export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) 
     }
   )
 
-  const { data: totalTrafficData, isLoading: totalTrafficIsLoading, error: totalTrafficError } = useDql({
-    query: TOTAL_TRAFFIC_QUERY(hosts),
-    defaultTimeframeStart: timeframe.from.absoluteDate,
-    defaultTimeframeEnd: timeframe.to.absoluteDate,
-    timezone: 'America/Chicago',
-    filterSegments: segments || []
-  })
-
   const coreData = useMemo<any>(() => {
     if (!data?.records) { return; }
     return data.records[0]
   }, [data, timeframe])
 
-
-  useEffect(() => {
-    if (!totalTrafficData?.records) { return }
-    console.log(totalTrafficData?.records)
-
-    if (totalTrafficData.records.length == 0) {
-      setNoLoad(true)
-    }
-  }, [totalTrafficData])
 
   useEffect(() => {
     if (!coreData) { return }
@@ -69,6 +52,9 @@ export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) 
         percentChange: coreData[`load.percentChange`],
       }
     } as Metric
+
+    newParsedData.singleValue = coreData[`load.singleValue`]
+    newParsedData.sparkline = coreData[`load.sparkline`]
 
     newParsedData.metrics = [];
     for (let i = 1; i <= 5; i++) {
@@ -105,7 +91,7 @@ export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) 
             <FullPageMessage message="No load data for selected host(s)."/>
             :
             <>
-              <TrafficAnalysis data={parsedData} totalTrafficData={totalTrafficData} totalTrafficIsLoading={totalTrafficIsLoading} />
+              <TrafficAnalysis data={parsedData} queryResult={data} />
               <Heading level={2}>Forecast</Heading>
               <Divider></Divider>
               <Forecasts data={parsedData} />
