@@ -9,6 +9,7 @@ import { DiskFree } from "./DiskFree";
 import { useDql } from "@dynatrace-sdk/react-hooks";
 import { TRAFFIC_LOAD_QUERY } from "ui/app/queries";
 import { useSegments } from "@dynatrace/strato-components-preview/filters";
+import { FullPageMessage } from "../FullPageMessage";
 
 
 export const TopNEntities = ({ tenantId, timeframe, hosts, trafficChangePercent }) => {
@@ -23,18 +24,24 @@ export const TopNEntities = ({ tenantId, timeframe, hosts, trafficChangePercent 
         timezone: 'America/Chicago'
     })
 
+    console.log(data)
+
     return (
         <>
             {data?.records &&
-                <Flex flexDirection="column">
-                    <NumberInput aria-label="Top N" value={topN} onChange={setTopN} style={{ width: '200px' }} />
-                    <CPU tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent}></CPU>
-                    <Memory tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent}></Memory>
-                    <DiskRead tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent} trafficLoadData={data}></DiskRead>
-                    <DiskWrite tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent} trafficLoadData={data}></DiskWrite>
-                    <DiskFree tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent}></DiskFree>
-                </Flex>
-
+                <>
+                    {!data.records[0] ?
+                        <FullPageMessage message="No load data for selected host(s)."/> :
+                        <Flex flexDirection="column">
+                            <NumberInput aria-label="Top N" value={topN} onChange={setTopN} style={{ width: '200px' }} />
+                            <CPU tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent}></CPU>
+                            <Memory tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent}></Memory>
+                            <DiskRead tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent} trafficLoadData={data}></DiskRead>
+                            <DiskWrite tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent} trafficLoadData={data}></DiskWrite>
+                            <DiskFree tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent}></DiskFree>
+                        </Flex>
+                    }
+                </>
             }
         </>
     )
