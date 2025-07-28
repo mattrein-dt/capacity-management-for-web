@@ -110,7 +110,7 @@ export const App = () => {
           </Button>
         }
       >
-        <TopNEntities tenantId={tenantId} trafficChangePercent={trafficPercent} />
+        <TopNEntities tenantId={tenantId} timeframe={timeframe} hosts={selectedHosts} trafficChangePercent={trafficPercent} />
       </Sheet>
     </Page>
   );

@@ -6,20 +6,36 @@ import { Memory } from "./Memory";
 import { DiskRead } from "./DiskRead";
 import { DiskWrite } from "./DiskWrite";
 import { DiskFree } from "./DiskFree";
+import { useDql } from "@dynatrace-sdk/react-hooks";
+import { TRAFFIC_LOAD_QUERY } from "ui/app/queries";
+import { useSegments } from "@dynatrace/strato-components-preview/filters";
 
 
-export const TopNEntities = ({tenantId, trafficChangePercent}) => {
+export const TopNEntities = ({ tenantId, timeframe, hosts, trafficChangePercent }) => {
+    const { segments } = useSegments()
     const [topN, setTopN] = useState<number | null>(10)
 
+    const { data, error, refetch } = useDql({
+        query: TRAFFIC_LOAD_QUERY(hosts),
+        filterSegments: segments,
+        defaultTimeframeStart: timeframe.from.absoluteDate,
+        defaultTimeframeEnd: timeframe.to.absoluteDate,
+        timezone: 'America/Chicago'
+    })
 
     return (
-        <Flex flexDirection="column">
-            <NumberInput aria-label="Top N" value={topN} onChange={setTopN} style={{ width: '200px' }} />
-            <CPU tenantId={tenantId} topN={topN} trafficChangePercent={trafficChangePercent}></CPU>
-            <Memory tenantId={tenantId} topN={topN} trafficChangePercent={trafficChangePercent}></Memory>
-            <DiskRead tenantId={tenantId} topN={topN} trafficChangePercent={trafficChangePercent}></DiskRead>
-            <DiskWrite tenantId={tenantId} topN={topN} trafficChangePercent={trafficChangePercent}></DiskWrite>
-            <DiskFree tenantId={tenantId} topN={topN} trafficChangePercent={trafficChangePercent}></DiskFree>
-        </Flex>
+        <>
+            {data?.records &&
+                <Flex flexDirection="column">
+                    <NumberInput aria-label="Top N" value={topN} onChange={setTopN} style={{ width: '200px' }} />
+                    <CPU tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent}></CPU>
+                    <Memory tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent}></Memory>
+                    <DiskRead tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent} trafficLoadData={data}></DiskRead>
+                    <DiskWrite tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent} trafficLoadData={data}></DiskWrite>
+                    <DiskFree tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent}></DiskFree>
+                </Flex>
+
+            }
+        </>
     )
 }

@@ -10,7 +10,7 @@ import { units } from "@dynatrace-sdk/units";
 const PERCENT_FORMATTER = { input: units.percentage.percent, output: units.percentage.percent, minimumFractionDigits: 2, maximumFractionDigits: 2, };
 const TIME_FORMATTER = { input: units.time.millisecond, output: units.time.millisecond, minimumFractionDigits: 2, maximumFractionDigits: 2, };
 
-const QUERY = (tenantId, topN, trafficChangePercent)=> {
+const QUERY = (tenantId, topN, trafficChangePercent, trafficLoadPercent)=> {
     return `
         timeseries {
         diskWrite = avg(dt.host.disk.write_time)
@@ -35,120 +35,125 @@ const QUERY = (tenantId, topN, trafficChangePercent)=> {
         | fieldsAdd diskWrite.AvgLowerThanMedian = arrayAvg(iCollectArray(if(diskWrite[] < diskWrite.Median, diskWrite[], else: null)))
         | fieldsAdd diskWrite.AvgHigherThanMedian = arrayAvg(iCollectArray(if(diskWrite[] > diskWrite.Median, diskWrite[], else: null)))
         | fieldsAdd diskWrite.PercentChange = 100 * (diskWrite.AvgHigherThanMedian - diskWrite.AvgLowerThanMedian) / (diskWrite.AvgLowerThanMedian)
-        | fieldsAdd ForecastedDiskWrite = diskWrite.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(diskWrite.PercentChange/toDouble(Traffic.PercentChange))/100)
-        | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://${tenantId}.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Forecasted Disk Write Time\` = ForecastedDiskWrite, diskWrite.AvgHigherThanMedian
-        | fieldsAdd \`Disk Write Difference\` = \`Forecasted Disk Write Time\` - diskWrite.AvgHigherThanMedian
-        | fieldsRemove diskWrite.AvgHigherThanMedian
-        | sort \`Forecasted Disk Write Time\` desc
-        | filter isNotNull(\`Forecasted Disk Write Time\`) and \`Forecasted Disk Write Time\` != toDouble("NaN")
+        | fieldsAdd ForecastedLowTrafficDiskWrite = diskWrite.AvgLowerThanMedian*(1 + toDouble(${trafficChangePercent})*(diskWrite.PercentChange/toDouble(${trafficLoadPercent}))/100)
+        | fieldsAdd ForecastedAvgTrafficDiskWrite = diskWrite.Median*(1 + toDouble(${trafficChangePercent})*(diskWrite.PercentChange/toDouble(${trafficLoadPercent}))/100)
+        | fieldsAdd ForecastedHighTrafficDiskWrite = diskWrite.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(diskWrite.PercentChange/toDouble(${trafficLoadPercent}))/100)
+        | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://","${tenantId}",".apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Current Disk Write Low\` = toDouble(diskWrite.AvgLowerThanMedian), \`Current Disk Write Avg\` = toDouble(diskWrite.Median), \`Current Disk Write High\` = toDouble(diskWrite.AvgHigherThanMedian), \`Forecasted Low Disk Write\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedLowTrafficDiskWrite, 100))))), \`Forecasted Avg Disk Write\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedAvgTrafficDiskWrite, 100))))), \`Forecasted High Disk Write\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedHighTrafficDiskWrite, 100)))))
+        | fieldsAdd \`Disk Write Difference\` = 100*(\`Forecasted High Disk Write\` - \`Current Disk Write High\`)/\`Current Disk Write High\`
+        | sort \`Forecasted High Disk Write\` desc
         | limit toLong(${topN})
-
-        
-        | fields hostName = \`Host Name\`, value = toDouble(\`Forecasted Disk Write Time\`), difference = toDouble(\`Disk Write Difference\`)
         `;
 }
 
+const threshold0115 = (accessor) => {
+    return [
+                {
+                    rules: [
+                        {
+                            accessor: accessor,
+                            value: 0,
+                            comparator: 'greater-than-or-equal-to',
+                        },
+                    ],
+                    backgroundColor: "#00D26A"
+                },
+                {
+                    rules: [
+                        {
+                            accessor: accessor,
+                            value: 1,
+                            comparator: 'greater-than-or-equal-to',
+                        },
+                    ],
+                    backgroundColor: "#FCD53F"
+                },
+                {
+                    rules: [
+                        {
+                            accessor: accessor,
+                            value: 1.5,
+                            comparator: 'greater-than-or-equal-to',
+                        },
+                    ],
+                    color: "#f0f0f5ff",
+                    backgroundColor: "#F8312F"
+                },
+            ]
+        }
 
-export const DiskWrite = ({tenantId, topN, trafficChangePercent}) => {
+export const DiskWrite = ({tenantId, timeframe, topN, trafficChangePercent, trafficLoadData}) => {
     const { segments } = useSegments();
 
     type ProcessedData = {hostName: string, value: number, difference: number};
-
     const columns = useMemo<DataTableV2ColumnDef<ProcessedData>[]>(
-        () => [
-            {
-                header: 'Host Name',
-                accessor: 'hostName',
-                id: 'hostName',
-                width: '2fr',
-                columnType: 'markdown'
-            },
-            {
-                header: 'Forecasted Disk Write Time',
-                accessor: 'value',
-                id: 'value',
-                width: '1fr',
-                formatter: TIME_FORMATTER,
-                thresholds: [
-                    {
-                        rules: [
-                            {
-                                accessor: 'value',
-                                value: 1,
-                                comparator: 'greater-than-or-equal-to',
-                            },
-                        ],
-                        backgroundColor: "#00D26A"
-                    },
-{
-                        rules: [
-                            {
-                                accessor: 'value',
-                                value: 1,
-                                comparator: 'greater-than-or-equal-to',
-                            },
-                        ],
-                        backgroundColor: "#FCD53F"
-                    },
-{
-                        rules: [
-                            {
-                                accessor: 'value',
-                                value: 1.5,
-                                comparator: 'greater-than-or-equal-to',
-                            },
-                        ],
-                        color: "#f0f0f5ff",
-                        backgroundColor: "#F8312F"
-                    },
-                ]
-            },
-            {
-                header: 'Disk Write Difference',
-                accessor: 'difference',
-                id: 'difference',
-                width: '1fr',
-                formatter: TIME_FORMATTER,
-                thresholds: [
-                    {
-                        rules: [
-                            {
-                                accessor: 'difference',
-                                value: 0,
-                                comparator: 'greater-than-or-equal-to',
-                            },
-                        ],
-                        backgroundColor: "#00D26A"
-                    },
-                    {
-                        rules: [
-                            {
-                                accessor: 'difference',
-                                value: 0.5,
-                                comparator: 'greater-than-or-equal-to',
-                            },
-                        ],
-                        backgroundColor: "#FCD53F"
-                    },
-                    {
-                        rules: [
-                            {
-                                accessor: 'difference',
-                                value: 1,
-                                comparator: 'greater-than-or-equal-to',
-                            },
-                        ],
-                        color: "#f0f0f5ff",
-                        backgroundColor: "#F8312F"
-                    },
-                ]
-            }
-        ],
-        []
-    );
+                    () => [
+                        {
+                            header: 'Host Name',
+                            accessor: 'Host Name',
+                            id: 'Host Name',
+                            width: '2fr',
+                            columnType: 'markdown'
+                        },
+                        {
+                            header: 'Current Disk Write Low',
+                            accessor: 'Current Disk Write Low',
+                            id: 'Current Disk Write Low',
+                            width: '1fr',
+                            formatter: TIME_FORMATTER,
+                            thresholds: threshold0115('Current Disk Write Low')
+                        },
+                        {
+                            header: 'Current Disk Write Avg',
+                            accessor: 'Current Disk Write Avg',
+                            id: 'Current Disk Write Avg',
+                            width: '1fr',
+                            formatter: TIME_FORMATTER,
+                            thresholds: threshold0115('Current Disk Write Avg')
+                        },
+                        {
+                            header: 'Current Disk Write High',
+                            accessor: 'Current Disk Write High',
+                            id: 'Current Disk Write High',
+                            width: '1fr',
+                            formatter: TIME_FORMATTER,
+                            thresholds: threshold0115('Current Disk Write High')
+                        },
+                        {
+                            header: 'Forecasted Low Disk Write',
+                            accessor: 'Forecasted Low Disk Write',
+                            id: 'Forecasted Low Disk Write',
+                            width: '1fr',
+                            formatter: TIME_FORMATTER,
+                            thresholds: threshold0115('Forecasted Low Disk Write')
+                        },
+                        {
+                            header: 'Forecasted Avg Disk Write',
+                            accessor: 'Forecasted Avg Disk Write',
+                            id: 'Forecasted Avg Disk Write',
+                            width: '1fr',
+                            formatter: TIME_FORMATTER,
+                            thresholds: threshold0115('Forecasted Avg Disk Write')
+                        },
+                        {
+                            header: 'Forecasted High Disk Write',
+                            accessor: 'Forecasted High Disk Write',
+                            id: 'Forecasted High Disk Write',
+                            width: '1fr',
+                            formatter: TIME_FORMATTER,
+                            thresholds: threshold0115('Forecasted High Disk Write')
+                        }
+                    ],
+                    []
+                );
 
 
-    const {data, isLoading, error} = useDql({query: QUERY(tenantId, topN, trafficChangePercent), filterSegments: segments});
+    const { data, isLoading, error } = useDql({
+        query: QUERY(tenantId, topN, trafficChangePercent, trafficLoadData.records[0].traffic[3]),
+        filterSegments: segments,
+        defaultTimeframeStart: timeframe.from.absoluteDate,
+        defaultTimeframeEnd: timeframe.to.absoluteDate,
+        timezone: 'America/Chicago'
+    });
 
     const processedData: ProcessedData[] = useMemo(() => {
         if(!data?.records) { return [] }
