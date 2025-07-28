@@ -87,7 +87,7 @@ export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) 
       {!parsedData ?
         <FullPageMessage message="Loading..."/> :
         <>
-          {noLoad ?
+          {!parsedData.loadChange ?
             <FullPageMessage message="No load data for selected host(s)."/>
             :
             <>
