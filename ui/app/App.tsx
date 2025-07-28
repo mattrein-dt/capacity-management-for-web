@@ -61,7 +61,7 @@ export const App = () => {
       <Page.Header>
         <Header timeframe={timeframe} onTimeframeChange={setTimeframe} />
         <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={0} style={{ justifyContent: 'space-between' }}>
-          <Filters onFilterChange={handleFilterChange} onShowTopN={() => setSheetOpen(true)} />
+          <Filters timeframe={timeframe} onFilterChange={handleFilterChange} onShowTopN={() => setSheetOpen(true)} />
           <SegmentTimelineFilter timeframe={timeframe} onTimeframeChange={setTimeframe} />
         </Flex>
         <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={6}>

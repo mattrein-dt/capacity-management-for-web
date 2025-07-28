@@ -9,11 +9,16 @@ import { useDql } from "@dynatrace-sdk/react-hooks";
 import { ProgressCircle } from "@dynatrace/strato-components/content";
 
 
-export const Filters = ({ onFilterChange, onShowTopN }: any) => {
+export const Filters = ({ timeframe, onFilterChange, onShowTopN }: any) => {
   const { segments } = useSegments();
   const [selectedHosts, setSelectedHosts] = useState<string[]>([]);
 
-  const { data, error, isLoading, refetch } = useDql({ query: HOSTS_QUERY, filterSegments: segments });
+  const { data, error, isLoading, refetch } = useDql({
+    query: HOSTS_QUERY,
+    filterSegments: segments,
+    defaultTimeframeStart: timeframe.from.absoluteDate,
+    defaultTimeframeEnd: timeframe.to.absoluteDate,
+  });
 
 
   const availableHosts = useMemo<string[]>(() => {
@@ -23,7 +28,7 @@ export const Filters = ({ onFilterChange, onShowTopN }: any) => {
 
   useEffect(() => {
     refetch()
-  }, [segments])
+  }, [segments, timeframe])
 
   useEffect(() => {setSelectedHosts([])}, [availableHosts])
 
