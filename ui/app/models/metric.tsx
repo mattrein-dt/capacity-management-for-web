@@ -13,7 +13,7 @@ export class Values {
 
     public calculateForecast(value: number, percentChange: number, trafficLoadPercentChange, trafficPercent) {
         const forecast = value * (1 + trafficPercent * (percentChange / trafficLoadPercentChange) / 100);
-        return Math.max(0, Math.min(100, forecast))
+        return Math.max(0, forecast)
   }
 
     public generateForecast(load: Metric, trafficPercent: number, high: number): Values {
