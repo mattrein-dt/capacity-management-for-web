@@ -21,7 +21,7 @@ export const TopNEntities = ({ tenantId, timeframe, hosts, trafficChangePercent 
         filterSegments: segments,
         defaultTimeframeStart: timeframe.from.absoluteDate,
         defaultTimeframeEnd: timeframe.to.absoluteDate,
-        timezone: 'America/Chicago'
+        // timezone: 'America/Chicago'
     })
 
     console.log(data)

@@ -39,7 +39,7 @@ const QUERY = (tenantId, topN, trafficChangePercent, trafficLoadPercent)=> {
         | fieldsAdd ForecastedLowTrafficDiskRead = diskRead.AvgLowerThanMedian*(1 + toDouble(${trafficChangePercent})*(diskRead.PercentChange/toDouble(${trafficLoadPercent}))/100)
         | fieldsAdd ForecastedAvgTrafficDiskRead = diskRead.Median*(1 + toDouble(${trafficChangePercent})*(diskRead.PercentChange/toDouble(${trafficLoadPercent}))/100)
         | fieldsAdd ForecastedHighTrafficDiskRead = diskRead.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(diskRead.PercentChange/toDouble(${trafficLoadPercent}))/100)
-        | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://","${tenantId}",".apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Current Disk Read Low\` = toDouble(diskRead.AvgLowerThanMedian), \`Current Disk Read Avg\` = toDouble(diskRead.Median), \`Current Disk Read High\` = toDouble(diskRead.AvgHigherThanMedian), \`Forecasted Low Disk Read\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedLowTrafficDiskRead, 100))))), \`Forecasted Avg Disk Read\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedAvgTrafficDiskRead, 100))))), \`Forecasted High Disk Read\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedHighTrafficDiskRead, 100)))))
+        | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://","${tenantId}",".apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Current Disk Read Low\` = diskRead.AvgLowerThanMedian, \`Current Disk Read Avg\` = diskRead.Median, \`Current Disk Read High\` = diskRead.AvgHigherThanMedian, \`Forecasted Low Disk Read\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedLowTrafficDiskRead, 100))))), \`Forecasted Avg Disk Read\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedAvgTrafficDiskRead, 100))))), \`Forecasted High Disk Read\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedHighTrafficDiskRead, 100)))))
         | fieldsAdd \`Disk Read Difference\` = 100*(\`Forecasted High Disk Read\` - \`Current Disk Read High\`)/\`Current Disk Read High\`
         | sort \`Forecasted High Disk Read\` desc
         | limit toLong(${topN})
@@ -148,13 +148,12 @@ export const DiskRead = ({tenantId, timeframe, topN, trafficChangePercent, traff
                     []
                 );
 
-                console.log(trafficLoadData.records)
     const { data, isLoading, error } = useDql({
         query: QUERY(tenantId, topN, trafficChangePercent, trafficLoadData.records[0].traffic[3]),
         filterSegments: segments,
         defaultTimeframeStart: timeframe.from.absoluteDate,
         defaultTimeframeEnd: timeframe.to.absoluteDate,
-        timezone: 'America/Chicago'
+        // timezone: 'America/Chicago'
     });
 
     const processedData: ProcessedData[] = useMemo(() => {

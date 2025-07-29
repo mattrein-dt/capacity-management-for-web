@@ -7,7 +7,7 @@ import { Flex } from "@dynatrace/strato-components/layouts";
 import { Filters } from "./components/Filters";
 import CapacitySlider from "./components/CapacitySlider";
 import { TimeframeV2 } from "@dynatrace/strato-components-preview/core";
-import { subDays } from 'date-fns';
+import { subDays, subHours } from 'date-fns';
 import { MetricsDetail } from "./components/MetricsDetail";
 import { Sheet } from "@dynatrace/strato-components-preview/overlays";
 import { Button } from "@dynatrace/strato-components/buttons";
@@ -18,16 +18,15 @@ import { TENANT_QUERY } from "./queries";
 import { FullPageMessage } from "./components/FullPageMessage";
 
 const today = new Date();
-today.setUTCHours(23, 0, 0, 0);
 
 const TIMEFRAME: TimeframeV2 = {
   from: {
-    absoluteDate: subDays(today, 30).toISOString(),
+    absoluteDate: subHours(today, 2).toISOString(),
     value: 'now()-2h',
     type: 'expression',
   },
   to: {
-    absoluteDate: subDays(today, 0).toISOString(),
+    absoluteDate: subHours(today, 0).toISOString(),
     value: 'now()',
     type: 'expression',
   }

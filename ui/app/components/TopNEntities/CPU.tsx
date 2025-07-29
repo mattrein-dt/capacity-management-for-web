@@ -152,7 +152,7 @@ export const CPU = ({ tenantId, timeframe, topN, trafficChangePercent }) => {
         filterSegments: segments,
         defaultTimeframeStart: timeframe.from.absoluteDate,
         defaultTimeframeEnd: timeframe.to.absoluteDate,
-        timezone: 'America/Chicago'
+        // timezone: 'America/Chicago'
     });
 
     const processedData: ProcessedData[] = useMemo(() => {

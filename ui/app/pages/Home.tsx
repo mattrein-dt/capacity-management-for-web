@@ -28,7 +28,7 @@ export const Home = ({ timeframe, hosts, trafficPercent, onChange }: HomeProps) 
       query: DATA_QUERY(hosts),
       defaultTimeframeStart: timeframe.from.absoluteDate,
       defaultTimeframeEnd: timeframe.to.absoluteDate,
-      timezone: 'America/Chicago',
+      // timezone: 'America/Chicago',
       filterSegments: segments || []
     }
   )

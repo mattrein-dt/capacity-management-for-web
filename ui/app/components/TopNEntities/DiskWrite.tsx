@@ -152,7 +152,7 @@ export const DiskWrite = ({tenantId, timeframe, topN, trafficChangePercent, traf
         filterSegments: segments,
         defaultTimeframeStart: timeframe.from.absoluteDate,
         defaultTimeframeEnd: timeframe.to.absoluteDate,
-        timezone: 'America/Chicago'
+        // timezone: 'America/Chicago'
     });
 
     const processedData: ProcessedData[] = useMemo(() => {
