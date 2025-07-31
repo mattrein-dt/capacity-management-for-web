@@ -5,6 +5,7 @@ import { DataTableV2, DataTableV2ColumnDef } from "@dynatrace/strato-components-
 import { useDql } from "@dynatrace-sdk/react-hooks";
 import { useSegments } from "@dynatrace/strato-components-preview/filters";
 import { units } from "@dynatrace-sdk/units";
+import { CORE_METRIC } from "ui/app/queries";
 
 
 const PERCENT_FORMATTER = { input: units.percentage.percent, output: units.percentage.percent, minimumFractionDigits: 2, maximumFractionDigits: 2, };
@@ -15,10 +16,10 @@ const QUERY = (tenantId, topN, trafficChangePercent, trafficLoadPercent)=> {
         timeseries {
         diskWrite = avg(dt.host.disk.write_time)
         , 
-        Traffic = avg(dt.host.cpu.load),
+        Traffic = avg(${CORE_METRIC}),
             filter:{
             dt.entity.host in [
-                timeseries avg(dt.host.cpu.load), 
+                timeseries avg(${CORE_METRIC}), 
                 by:{dt.entity.host}
                 | fields dt.entity.host
                 | dedup dt.entity.host

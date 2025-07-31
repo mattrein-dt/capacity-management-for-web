@@ -1,5 +1,5 @@
 {
-  "environmentUrl": "https://caresource-nprd.apps.dynatrace.com/",
+  "environmentUrl": "https://caresource.apps.dynatrace.com/",
   "app": {
     "name": "Capacity Management",
     "version": "0.0.11",

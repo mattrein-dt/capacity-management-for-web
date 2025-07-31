@@ -21,7 +21,7 @@ function formatNumber(num) {
 
   // Truncate if more than 3 digits before decimal
   const [intPart, decPart] = formatted.split('.');
-  const trimmedInt = intPart.length > 3 ? intPart.slice(-3) : intPart;
+  const trimmedInt = intPart.length > 5 ? intPart.slice(-5) : intPart;
 
   return `${trimmedInt}.${decPart}`;
 }
@@ -183,6 +183,7 @@ export const MetricsDetail = ({ data }: any) => {
                 accessor: 'changePercent',
                 id: 'changePercent',
                 width: '1fr',
+                formatter: { input: units.percentage.percent, output: units.percentage.percent, minimumFractionDigits: 0, maximumFractionDigits: 0}
             }
         ],
         []
