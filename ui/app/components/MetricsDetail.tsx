@@ -3,11 +3,6 @@ import React, { useMemo } from "react";
 import { Heading } from "@dynatrace/strato-components/typography";
 import { DataTableV2, DataTableV2ColumnDef } from "@dynatrace/strato-components-preview/tables";
 import { units } from "@dynatrace-sdk/units";
-import Colors from "@dynatrace/strato-design-tokens/colors";
-
-
-const PERCENT_FORMATTER = { input: units.percentage.percent, output: units.percentage.percent, minimumFractionDigits: 2, maximumFractionDigits: 2, };
-const TIME_FORMATTER = { input: units.time.millisecond, output: units.time.millisecond, minimumFractionDigits: 2, maximumFractionDigits: 2, };
 
 function formatNumber(num) {
   if (typeof num !== 'number') return 'Invalid input';
@@ -203,45 +198,7 @@ export const MetricsDetail = ({ data }: any) => {
             change: data.metrics[i].forecast.percentChange,
         })
     }
-
-//   const forecastData = [
-//         {
-//             metric: 'CPU',
-//             low: coreData.cpuForecastedLow,
-//             average: coreData.cpuForecasted,
-//             high: coreData.cpuForecastedHigh,
-//             change: coreData.cpuHighPercentChange
-//         },
-//         {
-//             metric: 'Memory',
-//             low: coreData.memoryForecastedLow,
-//             average: coreData.memoryForecasted,
-//             high: coreData.memoryForecastedHigh,
-//             change: coreData.memoryHighPercentChange
-//         },
-//         {
-//             metric: 'Disk Read',
-//             low: coreData.diskReadForecastedLow,
-//             average: coreData.diskReadForecasted,
-//             high: coreData.diskReadForecastedHigh,
-//             change: coreData.diskReadHighPercentChange
-//         },
-//         {
-//             metric: 'Disk Write',
-//             low: coreData.diskWriteForecastedLow,
-//             average: coreData.diskWriteForecasted,
-//             high: coreData.diskWriteForecastedHigh,
-//             change: coreData.diskWriteHighPercentChange
-//         },
-//         {
-//             metric: 'Disk Free',
-//             low: coreData.diskFreeForecastedLow,
-//             average: coreData.diskFreeMedian,
-//             high: coreData.diskFreeForecastedHigh,
-//             change: coreData.diskFreeHighPercentChange
-//         },
-//     ]
-
+    
     return (
         <>
             <Heading level={3} style={{paddingTop: '20px'}}>Current</Heading>

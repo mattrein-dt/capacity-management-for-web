@@ -8,7 +8,6 @@ import { units } from "@dynatrace-sdk/units";
 import { CORE_METRIC } from "ui/app/queries";
 
 
-const PERCENT_FORMATTER = { input: units.percentage.percent, output: units.percentage.percent, minimumFractionDigits: 2, maximumFractionDigits: 2, };
 const TIME_FORMATTER = { input: units.time.millisecond, output: units.time.millisecond, minimumFractionDigits: 2, maximumFractionDigits: 2};
 
 
@@ -154,7 +153,6 @@ export const DiskRead = ({tenantId, timeframe, topN, trafficChangePercent, traff
         filterSegments: segments,
         defaultTimeframeStart: timeframe.from.absoluteDate,
         defaultTimeframeEnd: timeframe.to.absoluteDate,
-        // timezone: 'America/Chicago'
     });
 
     const processedData: ProcessedData[] = useMemo(() => {

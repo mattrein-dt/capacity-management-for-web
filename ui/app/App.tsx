@@ -1,13 +1,12 @@
 import { Page, TitleBar } from "@dynatrace/strato-components-preview/layouts";
 import React, { useMemo, useState } from "react";
-import { Route, Routes } from "react-router-dom";
 import { Header } from "./components/Header";
 import { Home } from "./pages/Home";
 import { Flex } from "@dynatrace/strato-components/layouts";
 import { Filters } from "./components/Filters";
 import CapacitySlider from "./components/CapacitySlider";
 import { TimeframeV2 } from "@dynatrace/strato-components-preview/core";
-import { subDays, subHours } from 'date-fns';
+import { subDays } from 'date-fns';
 import { MetricsDetail } from "./components/MetricsDetail";
 import { Sheet } from "@dynatrace/strato-components-preview/overlays";
 import { Button } from "@dynatrace/strato-components/buttons";
@@ -21,12 +20,12 @@ const today = new Date();
 
 const TIMEFRAME: TimeframeV2 = {
   from: {
-    absoluteDate: subHours(today, 2).toISOString(),
-    value: 'now()-2h',
+    absoluteDate: subDays(today, 30).toISOString(),
+    value: 'now()-30d',
     type: 'expression',
   },
   to: {
-    absoluteDate: subHours(today, 0).toISOString(),
+    absoluteDate: subDays(today, 0).toISOString(),
     value: 'now()',
     type: 'expression',
   }
@@ -58,10 +57,10 @@ export const App = () => {
   return (
     <Page>
       <Page.Header>
-        <Header timeframe={timeframe} onTimeframeChange={setTimeframe} />
+        <Header/>
         <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={0} style={{ justifyContent: 'space-between' }}>
           <Filters timeframe={timeframe} onFilterChange={handleFilterChange} onShowTopN={() => setSheetOpen(true)} />
-          <SegmentTimelineFilter timeframe={timeframe} onTimeframeChange={setTimeframe} />
+          <SegmentTimelineFilter/>
         </Flex>
         <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={6}>
           <CapacitySlider value={trafficPercent} onCapacityChange={onTrafficPercentChange} />
@@ -89,9 +88,6 @@ export const App = () => {
         <Page.DetailView style={{ display: 'flex', flexDirection: 'column' }} defaultDismissed={true}>
           <TitleBar>
             <TitleBar.Title>Metrics</TitleBar.Title>
-            {/* <TitleBar.Subtitle>
-              For content related to the main area
-            </TitleBar.Subtitle> */}
             <TitleBar.Action>
               <Page.PanelControlButton />
             </TitleBar.Action>

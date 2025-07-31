@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import './CapacitySlider.css';
 import { Label } from '@dynatrace/strato-components-preview/forms';
 import { Heading } from '@dynatrace/strato-components/typography';
@@ -51,10 +51,6 @@ const CapacitySlider = ({ value, onCapacityChange }) => {
     return (
         <div className="slider-container sticky-header">
             <Label style={{ paddingBottom: '20px', width: '100%' }}><Heading level={6} style={{ textAlign: 'center' }}>Traffic Percentage: {Math.round(interpolatedValue)}</Heading></Label>
-            {/* <div>
-                <strong>Slider Position:</strong> {position.toFixed(2)} &nbsp;
-                <strong>Interpolated Value:</strong> {Math.round(interpolatedValue)}
-            </div> */}
             <input
                 type="range"
                 min={0}

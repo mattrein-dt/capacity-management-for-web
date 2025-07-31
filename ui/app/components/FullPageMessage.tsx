@@ -1,10 +1,7 @@
 import { Heading } from "@dynatrace/strato-components/typography";
 import React from "react";
 
-
-
 export const FullPageMessage = ({message}) => {
-
 
     return (
         <div style={{width: '100%', height: '100%'}}>

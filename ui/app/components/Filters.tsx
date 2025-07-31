@@ -35,7 +35,6 @@ export const Filters = ({ timeframe, onFilterChange, onShowTopN }: any) => {
   return (
     <FilterBar
       onFilterChange={() => {
-        /* Insert filtering logic here */
         onFilterChange(selectedHosts)
       }}
     >
