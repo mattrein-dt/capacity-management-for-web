@@ -65,12 +65,16 @@ interval: 5m
 | fieldsAdd diskRead.AvgLowerThanMedian = arrayAvg(iCollectArray(if(diskRead[] < diskRead.Median, diskRead[], else: null)))
 | fieldsAdd diskRead.AvgHigherThanMedian = arrayAvg(iCollectArray(if(diskRead[] > diskRead.Median, diskRead[], else: null)))
 | fieldsAdd diskRead.PercentChange = 100 * (diskRead.AvgHigherThanMedian - diskRead.AvgLowerThanMedian) / (diskRead.AvgLowerThanMedian)
+| fieldsAdd diskRead.Min = arrayMin(diskRead)
+| fieldsAdd diskRead.Max = arrayMax(diskRead)
 
 // DISK WRITE
 | fieldsAdd diskWrite.Median = arrayAvg(diskWrite)
 | fieldsAdd diskWrite.AvgLowerThanMedian = arrayAvg(iCollectArray(if(diskWrite[] < diskWrite.Median, diskWrite[], else: null)))
 | fieldsAdd diskWrite.AvgHigherThanMedian = arrayAvg(iCollectArray(if(diskWrite[] > diskWrite.Median, diskWrite[], else: null)))
 | fieldsAdd diskWrite.PercentChange = 100 * (diskWrite.AvgHigherThanMedian - diskWrite.AvgLowerThanMedian) / (diskWrite.AvgLowerThanMedian)
+| fieldsAdd diskWrite.Min = arrayMin(diskWrite)
+| fieldsAdd diskWrite.Max = arrayMax(diskWrite)
 
 // DISK FREE
 | fieldsAdd diskFree.Median = arrayAvg(diskFree)
@@ -146,8 +150,8 @@ interval: 5m
   metric3.low = diskRead.AvgLowerThanMedian,
   metric3.average = diskRead.Median,
   metric3.high = diskRead.AvgHigherThanMedian,
-  metric3.thresholds = array(1,1.5),
-  metric3.max = 3,
+  metric3.thresholds = array(80.0, 100.0),
+  metric3.max = diskRead.Max,
   
   metric4.name = "Disk Write",
   metric4.type = "time",
@@ -155,8 +159,8 @@ interval: 5m
   metric4.low = diskWrite.AvgLowerThanMedian,
   metric4.average = diskWrite.Median,
   metric4.high = diskWrite.AvgHigherThanMedian,
-  metric4.thresholds = array(2,4),
-  metric4.max = 8,
+  metric4.thresholds = array(800.0,1000.0),
+  metric4.max = diskWrite.Max,
   
   metric5.name = "Disk Free",
   metric5.type = "percent",
