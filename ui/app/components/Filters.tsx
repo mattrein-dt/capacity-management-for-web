@@ -9,7 +9,7 @@ import { useDql } from "@dynatrace-sdk/react-hooks";
 import { ProgressCircle } from "@dynatrace/strato-components/content";
 
 
-export const Filters = ({ timeframe, onFilterChange, onShowTopN }: any) => {
+export const Filters = ({ timeframe, onFilterChange, onShowTopN, disabled }: any) => {
   const { segments } = useSegments();
   const [selectedHosts, setSelectedHosts] = useState<string[]>([]);
 
@@ -75,7 +75,7 @@ export const Filters = ({ timeframe, onFilterChange, onShowTopN }: any) => {
         </SelectV2>
       </FilterBar.Item>
       <FilterBar.Item name="topn" label="TopN" showLabel={false}>
-        <Button onClick={onShowTopN} variant="accent" width="full">View Top Entities</Button>
+        <Button onClick={onShowTopN} variant="accent" width="full" disabled={disabled}>View Top Entities</Button>
       </FilterBar.Item>
     </FilterBar>
   );

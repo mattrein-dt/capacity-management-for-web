@@ -38,6 +38,7 @@ export const App = () => {
   const [timeframe, setTimeframe] = useState<TimeframeV2>(TIMEFRAME);
   const [coreData, setCoreData] = useState()
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [n, setN] = useState(10);
 
   const { data: tenantData } = useDql({query: TENANT_QUERY})
 
@@ -59,8 +60,8 @@ export const App = () => {
       <Page.Header>
         <Header/>
         <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={0} style={{ justifyContent: 'space-between' }}>
-          <Filters timeframe={timeframe} onFilterChange={handleFilterChange} onShowTopN={() => setSheetOpen(true)} />
-          <SegmentTimelineFilter/>
+          <Filters timeframe={timeframe} onFilterChange={handleFilterChange} onShowTopN={() => setSheetOpen(true)} disabled={!selectedHosts.length}/>
+          <SegmentTimelineFilter timeframe={timeframe} onTimeframeChange={setTimeframe}/>
         </Flex>
         <Flex flexDirection="row" justifyContent="start" padding={2} paddingBottom={6}>
           <CapacitySlider value={trafficPercent} onCapacityChange={onTrafficPercentChange} />
@@ -96,7 +97,7 @@ export const App = () => {
         </Page.DetailView>
       }
       <Sheet
-        title={`Top ${10} impacted entities`}
+        title={`Top ${n} impacted entities`}
         show={sheetOpen}
         onDismiss={() => setSheetOpen(false)}
         actions={
@@ -105,7 +106,7 @@ export const App = () => {
           </Button>
         }
       >
-        <TopNEntities tenantId={tenantId} timeframe={timeframe} hosts={selectedHosts} trafficChangePercent={trafficPercent} />
+        <TopNEntities tenantId={tenantId} hosts={selectedHosts} trafficChangePercent={trafficPercent} onNChange={setN}/>
       </Sheet>
     </Page>
   );

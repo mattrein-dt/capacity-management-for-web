@@ -177,7 +177,7 @@ interval: 5m
 export const TRAFFIC_LOAD_QUERY = (hosts) => {
 
  return `timeseries {
-Traffic = avg(${CORE_METRIC}),
+trafficLoad = avg(${CORE_METRIC}),
     filter:{
       dt.entity.host in [
         fetch dt.entity.host
@@ -199,6 +199,6 @@ interval: 5m
 | fieldsAdd trafficLoad.AvgHigherThanMedian = 2 * (original.AvgHigherThanMedian - original.Minimum) / (original.Maximum - original.Minimum)
 | fieldsAdd trafficLoad.PercentChange = 100 * (trafficLoad.AvgHigherThanMedian - trafficLoad.AvgLowerThanMedian) / (trafficLoad.AvgLowerThanMedian)
 
-| fields traffic = array(Traffic.Median, Traffic.AvgLowerThanMedian, Traffic.AvgHigherThanMedian, Traffic.PercentChange)
+| fields traffic = array(toDouble(trafficLoad.Median), toDouble(trafficLoad.AvgLowerThanMedian), toDouble(trafficLoad.AvgHigherThanMedian), toDouble(trafficLoad.PercentChange))
 `
 }

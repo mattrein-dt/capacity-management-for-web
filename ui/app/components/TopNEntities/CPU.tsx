@@ -11,7 +11,7 @@ import { CORE_METRIC } from "ui/app/queries";
 const PERCENT_FORMATTER = { input: units.percentage.percent, output: units.percentage.percent, minimumFractionDigits: 2, maximumFractionDigits: 2, };
 
 
-const QUERY = (tenantId, topN, trafficChangePercent) => {
+const QUERY = (tenantId, topN, trafficChangePercent, trafficLoadPercent) => {
     return `
         timeseries {
         cpuUsage = avg(dt.host.cpu.usage), 
@@ -35,9 +35,9 @@ const QUERY = (tenantId, topN, trafficChangePercent) => {
         | fieldsAdd cpuUsage.AvgLowerThanMedian = arrayAvg(iCollectArray(if(cpuUsage[] < cpuUsage.Median, cpuUsage[], else: null)))
         | fieldsAdd cpuUsage.AvgHigherThanMedian = arrayAvg(iCollectArray(if(cpuUsage[] > cpuUsage.Median, cpuUsage[], else: null)))
         | fieldsAdd cpuUsage.PercentChange = 100 * (cpuUsage.AvgHigherThanMedian - cpuUsage.AvgLowerThanMedian) / (cpuUsage.AvgLowerThanMedian)
-        | fieldsAdd ForecastedLowTrafficCPU = cpuUsage.AvgLowerThanMedian*(1 + toDouble(${trafficChangePercent})*(cpuUsage.PercentChange/Traffic.PercentChange)/100)
-        | fieldsAdd ForecastedAvgTrafficCPU = cpuUsage.Median*(1 + toDouble(${trafficChangePercent})*(cpuUsage.PercentChange/Traffic.PercentChange)/100)
-        | fieldsAdd ForecastedHighTrafficCPU = cpuUsage.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(cpuUsage.PercentChange/Traffic.PercentChange)/100)
+        | fieldsAdd ForecastedLowTrafficCPU = cpuUsage.AvgLowerThanMedian*(1 + toDouble(${trafficChangePercent})*(cpuUsage.PercentChange/toDouble(${trafficLoadPercent}))/100)
+        | fieldsAdd ForecastedAvgTrafficCPU = cpuUsage.Median*(1 + toDouble(${trafficChangePercent})*(cpuUsage.PercentChange/toDouble(${trafficLoadPercent}))/100)
+        | fieldsAdd ForecastedHighTrafficCPU = cpuUsage.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(cpuUsage.PercentChange/toDouble(${trafficLoadPercent}))/100)
         | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://","${tenantId}",".apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Current CPU Low\` = cpuUsage.AvgLowerThanMedian, \`Current CPU Avg\` = cpuUsage.Median, \`Current CPU High\` = cpuUsage.AvgHigherThanMedian, \`Forecasted Low CPU\` = ForecastedLowTrafficCPU, \`Forecasted Avg CPU\` = ForecastedAvgTrafficCPU, \`Forecasted High CPU\` = ForecastedHighTrafficCPU 
         | sort \`Forecasted High CPU\` desc
         | limit toLong(${topN})
@@ -81,7 +81,7 @@ const threshold8090 = (accessor) => {
         }
 
 
-export const CPU = ({ tenantId, timeframe, topN, trafficChangePercent }) => {
+export const CPU = ({ tenantId, timeframe, topN, trafficChangePercent, trafficLoadData }) => {
     const { segments } = useSegments();
     type ProcessedData = { hostName: string, high: number, difference: number };
 
@@ -146,9 +146,9 @@ export const CPU = ({ tenantId, timeframe, topN, trafficChangePercent }) => {
         []
     );
 
-
+    console.log(QUERY(tenantId, topN, trafficChangePercent, trafficLoadData.records[0].traffic[3]))
     const { data, isLoading, error } = useDql({
-        query: QUERY(tenantId, topN, trafficChangePercent),
+        query: QUERY(tenantId, topN, trafficChangePercent, trafficLoadData.records[0].traffic[3]),
         filterSegments: segments,
         defaultTimeframeStart: timeframe.from.absoluteDate,
         defaultTimeframeEnd: timeframe.to.absoluteDate,

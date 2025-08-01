@@ -10,9 +10,25 @@ import { useDql } from "@dynatrace-sdk/react-hooks";
 import { TRAFFIC_LOAD_QUERY } from "ui/app/queries";
 import { useSegments } from "@dynatrace/strato-components-preview/filters";
 import { FullPageMessage } from "../FullPageMessage";
+import { subDays } from "date-fns";
+import { TimeframeV2 } from "@dynatrace/strato-components-preview/core";
 
+const today = new Date();
 
-export const TopNEntities = ({ tenantId, timeframe, hosts, trafficChangePercent }) => {
+const timeframe: TimeframeV2 = {
+  from: {
+    absoluteDate: subDays(today, 7).toISOString(),
+    value: 'now()-7d',
+    type: 'expression',
+  },
+  to: {
+    absoluteDate: subDays(today, 0).toISOString(),
+    value: 'now()',
+    type: 'expression',
+  }
+}
+
+export const TopNEntities = ({ tenantId, hosts, trafficChangePercent, onNChange }) => {
     const { segments } = useSegments()
     const [topN, setTopN] = useState<number | null>(10)
 
@@ -23,7 +39,10 @@ export const TopNEntities = ({ tenantId, timeframe, hosts, trafficChangePercent 
         defaultTimeframeEnd: timeframe.to.absoluteDate,
     })
 
-    console.log(data)
+    const handleNChange = (n)=> {
+        onNChange(n)
+        setTopN(n)
+    }
 
     return (
         <>
@@ -32,8 +51,8 @@ export const TopNEntities = ({ tenantId, timeframe, hosts, trafficChangePercent 
                     {!data.records[0] ?
                         <FullPageMessage message="No load data for selected host(s)."/> :
                         <Flex flexDirection="column">
-                            <NumberInput aria-label="Top N" value={topN} onChange={setTopN} style={{ width: '200px' }} />
-                            <CPU tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent}></CPU>
+                            <NumberInput aria-label="Top N" value={topN} onChange={handleNChange} style={{ width: '200px' }} />
+                            <CPU tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent} trafficLoadData={data}></CPU>
                             <Memory tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent}></Memory>
                             <DiskRead tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent} trafficLoadData={data}></DiskRead>
                             <DiskWrite tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent} trafficLoadData={data}></DiskWrite>
