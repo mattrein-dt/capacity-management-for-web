@@ -10,7 +10,7 @@ import { CORE_METRIC } from "ui/app/queries";
 
 const PERCENT_FORMATTER = { input: units.percentage.percent, output: units.percentage.percent, minimumFractionDigits: 2, maximumFractionDigits: 2, };
 
-const QUERY = (tenantId, topN, trafficChangePercent)=> {
+const QUERY = (tenantId, topN, trafficChangePercent, trafficLoadPercent)=> {
     return `
         timeseries {
         diskFree = avg(dt.host.disk.used.percent)
@@ -36,10 +36,10 @@ const QUERY = (tenantId, topN, trafficChangePercent)=> {
         | fieldsAdd diskFree.AvgLowerThanMedian = arrayAvg(iCollectArray(if(diskFree[] < diskFree.Median, diskFree[], else: null)))
         | fieldsAdd diskFree.AvgHigherThanMedian = arrayAvg(iCollectArray(if(diskFree[] > diskFree.Median, diskFree[], else: null)))
         | fieldsAdd diskFree.PercentChange = 100 * (diskFree.AvgHigherThanMedian - diskFree.AvgLowerThanMedian) / (diskFree.AvgLowerThanMedian)
-        | fieldsAdd ForecastedLowTrafficDiskFree = diskFree.AvgLowerThanMedian*(1 + toDouble(${trafficChangePercent})*(diskFree.PercentChange/Traffic.PercentChange)/100)
-        | fieldsAdd ForecastedAvgTrafficDiskFree = diskFree.Median*(1 + toDouble(${trafficChangePercent})*(diskFree.PercentChange/Traffic.PercentChange)/100)
-        | fieldsAdd ForecastedHighTrafficDiskFree = diskFree.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(diskFree.PercentChange/Traffic.PercentChange)/100)
-        | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://","${tenantId}",".apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Current Disk Free Low\` = diskFree.AvgLowerThanMedian, \`Current Disk Free Avg\` = diskFree.Median, \`Current Disk Free High\` = diskFree.AvgHigherThanMedian, \`Forecasted Low Disk Free\` = arrayMax(array(0, arrayMin(array(ForecastedLowTrafficDiskFree, 100)))), \`Forecasted Avg Disk Free\` = arrayMax(array(0, arrayMin(array(ForecastedAvgTrafficDiskFree, 100)))), \`Forecasted High Disk Free\` = arrayMax(array(0, arrayMin(array(ForecastedHighTrafficDiskFree, 100))))
+        | fieldsAdd ForecastedLowTrafficDiskFree = diskFree.AvgLowerThanMedian*(1 + toDouble(${trafficChangePercent})*(diskFree.PercentChange/toDouble(${trafficLoadPercent}))/100)
+        | fieldsAdd ForecastedAvgTrafficDiskFree = diskFree.Median*(1 + toDouble(${trafficChangePercent})*(diskFree.PercentChange/toDouble(${trafficLoadPercent}))/100)
+        | fieldsAdd ForecastedHighTrafficDiskFree = diskFree.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(diskFree.PercentChange/toDouble(${trafficLoadPercent}))/100)
+        | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://","${tenantId}",".apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Current Disk Free Low\` = diskFree.AvgLowerThanMedian, \`Current Disk Free Avg\` = diskFree.Median, \`Current Disk Free High\` = diskFree.AvgHigherThanMedian, \`Forecasted Low Disk Free\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedLowTrafficDiskFree, 100))))), \`Forecasted Avg Disk Free\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedAvgTrafficDiskFree, 100))))), \`Forecasted High Disk Free\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedHighTrafficDiskFree, 100)))))
         | fieldsAdd \`Disk Free Difference\` = 100*(\`Forecasted High Disk Free\` - \`Current Disk Free High\`)/\`Current Disk Free High\`
         | sort \`Forecasted High Disk Free\` desc
         | limit toLong(${topN})
@@ -83,7 +83,7 @@ const threshold8090 = (accessor) => {
             ]
         }
 
-export const DiskFree = ({tenantId, timeframe, topN, trafficChangePercent}) => {
+export const DiskFree = ({tenantId, timeframe, topN, trafficChangePercent, trafficLoadData}) => {
     const { segments } = useSegments();
     
     type ProcessedData = {hostName: string, value: number, difference: number};
@@ -151,7 +151,7 @@ export const DiskFree = ({tenantId, timeframe, topN, trafficChangePercent}) => {
 
 
     const { data, isLoading, error } = useDql({
-        query: QUERY(tenantId, topN, trafficChangePercent),
+        query: QUERY(tenantId, topN, trafficChangePercent, trafficLoadData.records[0].traffic[3]),
         filterSegments: segments,
         defaultTimeframeStart: timeframe.from.absoluteDate,
         defaultTimeframeEnd: timeframe.to.absoluteDate,

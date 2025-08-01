@@ -97,7 +97,7 @@ export const App = () => {
         </Page.DetailView>
       }
       <Sheet
-        title={`Top ${n} impacted entities`}
+        title={`Top ${n} impacted entities for the last 7 days`}
         show={sheetOpen}
         onDismiss={() => setSheetOpen(false)}
         actions={

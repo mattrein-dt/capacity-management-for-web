@@ -10,7 +10,7 @@ import { CORE_METRIC } from "ui/app/queries";
 
 const PERCENT_FORMATTER = { input: units.percentage.percent, output: units.percentage.percent, minimumFractionDigits: 2, maximumFractionDigits: 2, };
 
-const QUERY = (tenantId, topN, trafficChangePercent) => {
+const QUERY = (tenantId, topN, trafficChangePercent, trafficLoadPercent) => {
     return `     
         timeseries {
         memUsage = avg(dt.host.memory.usage), 
@@ -34,9 +34,9 @@ const QUERY = (tenantId, topN, trafficChangePercent) => {
         | fieldsAdd memUsage.AvgLowerThanMedian = arrayAvg(iCollectArray(if(memUsage[] < memUsage.Median, memUsage[], else: null)))
         | fieldsAdd memUsage.AvgHigherThanMedian = arrayAvg(iCollectArray(if(memUsage[] > memUsage.Median, memUsage[], else: null)))
         | fieldsAdd memUsage.PercentChange = 100 * (memUsage.AvgHigherThanMedian - memUsage.AvgLowerThanMedian) / (memUsage.AvgLowerThanMedian)
-        | fieldsAdd ForecastedLowTrafficMEM = memUsage.AvgLowerThanMedian*(1 + toDouble(${trafficChangePercent})*(memUsage.PercentChange/Traffic.PercentChange)/100)
-        | fieldsAdd ForecastedAvgTrafficMEM = memUsage.Median*(1 + toDouble(${trafficChangePercent})*(memUsage.PercentChange/Traffic.PercentChange)/100)
-        | fieldsAdd ForecastedHighTrafficMEM = memUsage.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(memUsage.PercentChange/Traffic.PercentChange)/100)
+        | fieldsAdd ForecastedLowTrafficMEM = memUsage.AvgLowerThanMedian*(1 + toDouble(${trafficChangePercent})*(memUsage.PercentChange/toDouble(${trafficLoadPercent}))/100)
+        | fieldsAdd ForecastedAvgTrafficMEM = memUsage.Median*(1 + toDouble(${trafficChangePercent})*(memUsage.PercentChange/toDouble(${trafficLoadPercent}))/100)
+        | fieldsAdd ForecastedHighTrafficMEM = memUsage.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(memUsage.PercentChange/toDouble(${trafficLoadPercent}))/100)
         | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://","${tenantId}",".apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Current MEM Low\` = memUsage.AvgLowerThanMedian, \`Current MEM Avg\` = memUsage.Median, \`Current MEM High\` = memUsage.AvgHigherThanMedian, \`Forecasted Low MEM\` = ForecastedLowTrafficMEM, \`Forecasted Avg MEM\` = ForecastedAvgTrafficMEM, \`Forecasted High MEM\` = ForecastedHighTrafficMEM 
         | sort \`Forecasted High MEM\` desc
         | limit toLong(${topN}) 
@@ -80,7 +80,7 @@ const threshold8090 = (accessor) => {
 }
 
 
-export const Memory = ({ tenantId, timeframe, topN, trafficChangePercent }) => {
+export const Memory = ({ tenantId, timeframe, topN, trafficChangePercent, trafficLoadData }) => {
     const { segments } = useSegments();
 
     type ProcessedData = { hostName: string, value: number, difference: number };
@@ -148,7 +148,7 @@ export const Memory = ({ tenantId, timeframe, topN, trafficChangePercent }) => {
 
 
     const { data, isLoading, error } = useDql({
-        query: QUERY(tenantId, topN, trafficChangePercent),
+        query: QUERY(tenantId, topN, trafficChangePercent, trafficLoadData.records[0].traffic[3]),
         filterSegments: segments,
         defaultTimeframeStart: timeframe.from.absoluteDate,
         defaultTimeframeEnd: timeframe.to.absoluteDate,

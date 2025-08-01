@@ -53,10 +53,10 @@ export const TopNEntities = ({ tenantId, hosts, trafficChangePercent, onNChange 
                         <Flex flexDirection="column">
                             <NumberInput aria-label="Top N" value={topN} onChange={handleNChange} style={{ width: '200px' }} />
                             <CPU tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent} trafficLoadData={data}></CPU>
-                            <Memory tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent}></Memory>
+                            <Memory tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent} trafficLoadData={data}></Memory>
                             <DiskRead tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent} trafficLoadData={data}></DiskRead>
                             <DiskWrite tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent} trafficLoadData={data}></DiskWrite>
-                            <DiskFree tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent}></DiskFree>
+                            <DiskFree tenantId={tenantId} timeframe={timeframe} topN={topN} trafficChangePercent={trafficChangePercent} trafficLoadData={data}></DiskFree>
                         </Flex>
                     }
                 </>
