@@ -158,7 +158,7 @@ export const Memory = ({ tenantId, timeframe, topN, trafficChangePercent, traffi
     const processedData: ProcessedData[] = useMemo(() => {
         if (!data?.records) { return [] }
         return data.records.map((r) => {
-            const url = `https://${tenantId}.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default&fullPageId=${r.entityId}#filtering="Host+name"="${r.entityHost}"`
+            const url = `https://${tenantId}.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default&fullPageId=${r.entityId}&timeframeStart=now()-7d&timeframeEnd=now()#filtering="Host+name"="${r.entityHost}"`
             return {
                 ...r,
                 hostLink:`[${r.entityHost}](${encodeURI(url)})`
