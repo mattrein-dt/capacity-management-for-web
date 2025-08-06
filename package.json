@@ -1,6 +1,6 @@
 {
   "name": "capacity-management",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "A starting project with routing, fetching data, and charting",
   "scripts": {
     "build": "dt-app build --prod",

@@ -1,8 +1,8 @@
 {
-  "environmentUrl": "https://caresource.apps.dynatrace.com/",
+  "environmentUrl": "https://guu84124.apps.dynatrace.com/",
   "app": {
     "name": "Capacity Management",
-    "version": "0.1.0",
+    "version": "0.1.2",
     "description": "A starting project with routing, fetching data, and charting",
     "id": "my.capacity.management",
     "scopes": [

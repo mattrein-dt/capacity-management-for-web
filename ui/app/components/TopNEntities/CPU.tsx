@@ -39,6 +39,7 @@ const QUERY = (tenantId, topN, trafficChangePercent, trafficLoadPercent) => {
         | fieldsAdd ForecastedAvgTrafficCPU = cpuUsage.Median*(1 + toDouble(${trafficChangePercent})*(cpuUsage.PercentChange/toDouble(${trafficLoadPercent}))/100)
         | fieldsAdd ForecastedHighTrafficCPU = cpuUsage.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(cpuUsage.PercentChange/toDouble(${trafficLoadPercent}))/100)
         | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://","${tenantId}",".apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Current CPU Low\` = cpuUsage.AvgLowerThanMedian, \`Current CPU Avg\` = cpuUsage.Median, \`Current CPU High\` = cpuUsage.AvgHigherThanMedian, \`Forecasted Low CPU\` = ForecastedLowTrafficCPU, \`Forecasted Avg CPU\` = ForecastedAvgTrafficCPU, \`Forecasted High CPU\` = ForecastedHighTrafficCPU 
+            , entityHost = entityName(dt.entity.host), entityId = dt.entity.host
         | sort \`Forecasted High CPU\` desc
         | limit toLong(${topN})
         `;
@@ -83,14 +84,12 @@ const threshold8090 = (accessor) => {
 
 export const CPU = ({ tenantId, timeframe, topN, trafficChangePercent, trafficLoadData }) => {
     const { segments } = useSegments();
-    type ProcessedData = { hostName: string, high: number, difference: number };
-
-    const columns = useMemo<DataTableV2ColumnDef<ProcessedData>[]>(
+    const columns = useMemo<DataTableV2ColumnDef<any>[]>(
         () => [
             {
                 header: 'Host Name',
-                accessor: 'Host Name',
-                id: 'Host Name',
+                accessor: 'hostLink',
+                id: 'hostLink',
                 width: '2fr',
                 columnType: 'markdown'
             },
@@ -154,9 +153,16 @@ export const CPU = ({ tenantId, timeframe, topN, trafficChangePercent, trafficLo
         defaultTimeframeEnd: timeframe.to.absoluteDate,
     });
 
-    const processedData: ProcessedData[] = useMemo(() => {
+
+    const processedData: any[] = useMemo(() => {
         if (!data?.records) { return [] }
-        return data.records as ProcessedData[]
+        return data.records.map((r) => {
+            const url = `https://${tenantId}.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default&fullPageId=${r.entityId}#filtering="Host+name"="${r.entityHost}"`
+            return {
+                ...r,
+                hostLink:`[${r.entityHost}](${encodeURI(url)})`
+            }
+        }) as any[]
     }, [data])
 
     return (

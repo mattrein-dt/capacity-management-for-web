@@ -39,6 +39,7 @@ const QUERY = (tenantId, topN, trafficChangePercent, trafficLoadPercent)=> {
         | fieldsAdd ForecastedAvgTrafficDiskWrite = diskWrite.Median*(1 + toDouble(${trafficChangePercent})*(diskWrite.PercentChange/toDouble(${trafficLoadPercent}))/100)
         | fieldsAdd ForecastedHighTrafficDiskWrite = diskWrite.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(diskWrite.PercentChange/toDouble(${trafficLoadPercent}))/100)
         | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://","${tenantId}",".apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Current Disk Write Low\` = toDouble(diskWrite.AvgLowerThanMedian), \`Current Disk Write Avg\` = toDouble(diskWrite.Median), \`Current Disk Write High\` = toDouble(diskWrite.AvgHigherThanMedian), \`Forecasted Low Disk Write\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedLowTrafficDiskWrite, 100))))), \`Forecasted Avg Disk Write\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedAvgTrafficDiskWrite, 100))))), \`Forecasted High Disk Write\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedHighTrafficDiskWrite, 100)))))
+            , entityHost = entityName(dt.entity.host), entityId = dt.entity.host
         | fieldsAdd \`Disk Write Difference\` = 100*(\`Forecasted High Disk Write\` - \`Current Disk Write High\`)/\`Current Disk Write High\`
         | sort \`Forecasted High Disk Write\` desc
         | limit toLong(${topN})
@@ -89,8 +90,8 @@ export const DiskWrite = ({tenantId, timeframe, topN, trafficChangePercent, traf
                     () => [
                         {
                             header: 'Host Name',
-                            accessor: 'Host Name',
-                            id: 'Host Name',
+                            accessor: 'hostLink',
+                            id: 'hostLink',
                             width: '2fr',
                             columnType: 'markdown'
                         },
@@ -156,7 +157,13 @@ export const DiskWrite = ({tenantId, timeframe, topN, trafficChangePercent, traf
 
     const processedData: ProcessedData[] = useMemo(() => {
         if(!data?.records) { return [] }
-        return data.records as ProcessedData[]
+        return data.records.map((r) => {
+            const url = `https://${tenantId}.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default&fullPageId=${r.entityId}#filtering="Host+name"="${r.entityHost}"`
+            return {
+                ...r,
+                hostLink:`[${r.entityHost}](${encodeURI(url)})`
+            }
+        }) as any[]
     }, [data])
 
     return (

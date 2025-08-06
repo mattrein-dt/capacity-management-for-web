@@ -38,6 +38,7 @@ const QUERY = (tenantId, topN, trafficChangePercent, trafficLoadPercent) => {
         | fieldsAdd ForecastedAvgTrafficMEM = memUsage.Median*(1 + toDouble(${trafficChangePercent})*(memUsage.PercentChange/toDouble(${trafficLoadPercent}))/100)
         | fieldsAdd ForecastedHighTrafficMEM = memUsage.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(memUsage.PercentChange/toDouble(${trafficLoadPercent}))/100)
         | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://","${tenantId}",".apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Current MEM Low\` = memUsage.AvgLowerThanMedian, \`Current MEM Avg\` = memUsage.Median, \`Current MEM High\` = memUsage.AvgHigherThanMedian, \`Forecasted Low MEM\` = ForecastedLowTrafficMEM, \`Forecasted Avg MEM\` = ForecastedAvgTrafficMEM, \`Forecasted High MEM\` = ForecastedHighTrafficMEM 
+            , entityHost = entityName(dt.entity.host), entityId = dt.entity.host
         | sort \`Forecasted High MEM\` desc
         | limit toLong(${topN}) 
         `;
@@ -89,8 +90,8 @@ export const Memory = ({ tenantId, timeframe, topN, trafficChangePercent, traffi
         () => [
             {
                 header: 'Host Name',
-                accessor: 'Host Name',
-                id: 'Host Name',
+                accessor: 'hostLink',
+                id: 'hostLink',
                 width: '2fr',
                 columnType: 'markdown'
             },
@@ -156,7 +157,13 @@ export const Memory = ({ tenantId, timeframe, topN, trafficChangePercent, traffi
 
     const processedData: ProcessedData[] = useMemo(() => {
         if (!data?.records) { return [] }
-        return data.records as ProcessedData[]
+        return data.records.map((r) => {
+            const url = `https://${tenantId}.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default&fullPageId=${r.entityId}#filtering="Host+name"="${r.entityHost}"`
+            return {
+                ...r,
+                hostLink:`[${r.entityHost}](${encodeURI(url)})`
+            }
+        }) as any[]
     }, [data])
 
     return (

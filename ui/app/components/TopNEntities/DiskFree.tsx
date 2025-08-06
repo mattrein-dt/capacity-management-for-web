@@ -40,6 +40,7 @@ const QUERY = (tenantId, topN, trafficChangePercent, trafficLoadPercent)=> {
         | fieldsAdd ForecastedAvgTrafficDiskFree = diskFree.Median*(1 + toDouble(${trafficChangePercent})*(diskFree.PercentChange/toDouble(${trafficLoadPercent}))/100)
         | fieldsAdd ForecastedHighTrafficDiskFree = diskFree.AvgHigherThanMedian*(1 + toDouble(${trafficChangePercent})*(diskFree.PercentChange/toDouble(${trafficLoadPercent}))/100)
         | fields \`Host Name\` = concat("[",entityName(dt.entity.host),"](https://","${tenantId}",".apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default#filtering=%22Host+name%22+%3D+",entityName(dt.entity.host),"+)"), \`Current Disk Free Low\` = diskFree.AvgLowerThanMedian, \`Current Disk Free Avg\` = diskFree.Median, \`Current Disk Free High\` = diskFree.AvgHigherThanMedian, \`Forecasted Low Disk Free\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedLowTrafficDiskFree, 100))))), \`Forecasted Avg Disk Free\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedAvgTrafficDiskFree, 100))))), \`Forecasted High Disk Free\` = toDouble(arrayMax(array(0, arrayMin(array(ForecastedHighTrafficDiskFree, 100)))))
+            , entityHost = entityName(dt.entity.host), entityId = dt.entity.host
         | fieldsAdd \`Disk Free Difference\` = 100*(\`Forecasted High Disk Free\` - \`Current Disk Free High\`)/\`Current Disk Free High\`
         | sort \`Forecasted High Disk Free\` desc
         | limit toLong(${topN})
@@ -92,8 +93,8 @@ export const DiskFree = ({tenantId, timeframe, topN, trafficChangePercent, traff
                 () => [
                     {
                         header: 'Host Name',
-                        accessor: 'Host Name',
-                        id: 'Host Name',
+                        accessor: 'hostLink',
+                        id: 'hostLink',
                         width: '2fr',
                         columnType: 'markdown'
                     },
@@ -159,7 +160,13 @@ export const DiskFree = ({tenantId, timeframe, topN, trafficChangePercent, traff
 
     const processedData: ProcessedData[] = useMemo(() => {
         if(!data?.records) { return [] }
-        return data.records as ProcessedData[]
+        return data.records.map((r) => {
+            const url = `https://${tenantId}.apps.dynatrace.com/ui/apps/dynatrace.infraops/explorer/Hosts?perspective=Default&fullPageId=${r.entityId}#filtering="Host+name"="${r.entityHost}"`
+            return {
+                ...r,
+                hostLink:`[${r.entityHost}](${encodeURI(url)})`
+            }
+        }) as any[]
     }, [data])
 
     return (
