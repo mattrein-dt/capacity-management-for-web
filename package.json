@@ -1,7 +1,7 @@
 {
-  "name": "capacity-management",
+  "name": "capacity-management-for-web",
   "version": "0.1.2",
-  "description": "A starting project with routing, fetching data, and charting",
+  "description": "Capacity Management for Web - A Dynatrace app for capacity planning and analysis",
   "scripts": {
     "build": "dt-app build --prod",
     "start": "dt-app dev",

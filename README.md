@@ -1,4 +1,6 @@
-# Getting Started with your Dynatrace App
+# Capacity Management for Web
+
+A Dynatrace app for capacity planning and analysis.
 
 This project was bootstrapped with Dynatrace App Toolkit.
 

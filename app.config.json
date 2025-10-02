@@ -1,9 +1,9 @@
 {
   "environmentUrl": "https://guu84124.apps.dynatrace.com/",
   "app": {
-    "name": "Capacity Management",
+    "name": "Capacity Management for Web",
     "version": "0.1.2",
-    "description": "A starting project with routing, fetching data, and charting",
+    "description": "Capacity Management for Web - A Dynatrace app for capacity planning and analysis",
     "id": "my.capacity.management",
     "scopes": [
       { "name": "storage:logs:read", "comment": "default template" },
